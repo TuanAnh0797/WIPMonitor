@@ -1,0 +1,217 @@
+<UserControl x:Class="WIPMonitor.UserControls.Setting.UCSetting"
+             x:Name="SettingRoot"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:enums="clr-namespace:WIPMonitor.Models.Enums"
+             TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+             Background="#ECEFF1">
+    <TabControl Margin="12" Style="{StaticResource MaterialDesignTabControl}">
+
+        <!-- ===== Tab Line & Station ===== -->
+        <TabItem Header="{DynamicResource TabLineStation}" DataContext="{Binding LineSetting}">
+            <Grid Margin="0,10,0,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
+                    <TextBox materialDesign:HintAssist.Hint="{DynamicResource NewLineName}" Width="160" Margin="0,0,8,0"
+                             materialDesign:HintAssist.IsFloating="True"
+                             Text="{Binding NewLineName, UpdateSourceTrigger=PropertyChanged}"/>
+                    <Button Content="{DynamicResource AddLine}" Command="{Binding AddLineCommand}" Margin="0,0,16,0" VerticalAlignment="Center"/>
+
+                    <!-- Nhóm cấu hình hiển thị -->
+                    <Border BorderBrush="#C7D6EF" BorderThickness="1" CornerRadius="4" Padding="10,4" Margin="0,0,16,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{DynamicResource DisplayConfig}" FontWeight="Bold" Foreground="#0033A0"
+                                       VerticalAlignment="Center" Margin="0,0,12,0"/>
+                            <TextBox materialDesign:HintAssist.Hint="{DynamicResource MaxFontSize}" Width="120" Margin="0,0,8,0"
+                                     materialDesign:HintAssist.IsFloating="True"
+                                     Text="{Binding MaxFontSize, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBox materialDesign:HintAssist.Hint="{DynamicResource TimeFontSize}" Width="120" Margin="0,0,8,0"
+                                     materialDesign:HintAssist.IsFloating="True"
+                                     Text="{Binding TimeFontSize, UpdateSourceTrigger=PropertyChanged}"/>
+                            <ComboBox materialDesign:HintAssist.Hint="{DynamicResource CabinetPageDefault}" Width="150"
+                                      materialDesign:HintAssist.IsFloating="True"
+                                      ItemsSource="{Binding CabinetLimitOptions}" SelectedItem="{Binding CabinetPageDefault, Mode=TwoWay}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Button Content="{DynamicResource SaveAll}" Command="{Binding SaveAllCommand}"
+                            Style="{StaticResource MaterialDesignRaisedButton}" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Lines}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <materialDesign:Card Margin="0,0,0,12" Padding="10">
+                                    <StackPanel>
+                                        <DockPanel Margin="0,0,0,8">
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource MaterialDesignIconButton}"
+                                                    Command="{Binding DataContext.DeleteLineCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}">
+                                                <materialDesign:PackIcon Kind="Delete" Foreground="Red"/>
+                                            </Button>
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource MaterialDesignIconButton}"
+                                                    Command="{Binding DataContext.AddStationCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}" ToolTip="Thêm trạm">
+                                                <materialDesign:PackIcon Kind="Plus"/>
+                                            </Button>
+                                            <TextBox Text="{Binding LineName, UpdateSourceTrigger=PropertyChanged}" FontWeight="Bold" Width="160" DockPanel.Dock="Left"/>
+                                            <CheckBox Content="{DynamicResource RunBackground}" IsChecked="{Binding IsUse}" Margin="14,0,0,0" VerticalAlignment="Center"/>
+                                            <CheckBox Content="{DynamicResource ShowUI}" IsChecked="{Binding IsVisible}" Margin="14,0,0,0" VerticalAlignment="Center"/>
+                                        </DockPanel>
+
+                                        <DataGrid ItemsSource="{Binding Stations}" AutoGenerateColumns="False" CanUserAddRows="False"
+                                                  HeadersVisibility="Column" ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                                  GridLinesVisibility="All" materialDesign:DataGridAssist.CellPadding="6,4">
+                                            <DataGrid.Columns>
+                                                <DataGridTextColumn Header="{DynamicResource StationName}" Binding="{Binding Name}" Width="140"/>
+                                                <DataGridTemplateColumn Header="{DynamicResource Type}" Width="120">
+                                                    <DataGridTemplateColumn.CellTemplate>
+                                                        <DataTemplate>
+                                                            <ComboBox BorderThickness="0" VerticalAlignment="Center"
+                                                                      ItemsSource="{Binding Source={x:Static enums:StationTypeValues.All}}"
+                                                                      SelectedItem="{Binding StationType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                        </DataTemplate>
+                                                    </DataGridTemplateColumn.CellTemplate>
+                                                </DataGridTemplateColumn>
+                                                <DataGridTextColumn Header="IP" Binding="{Binding IPAddress}" Width="130"/>
+                                                <DataGridTextColumn Header="Port" Binding="{Binding Port}" Width="70"/>
+                                                <DataGridTextColumn Header="Trigger(M)" Binding="{Binding AddressTrigger}" Width="90"/>
+                                                <DataGridTemplateColumn Header="{DynamicResource DataCabi}" Width="110">
+                                                    <DataGridTemplateColumn.CellTemplate>
+                                                        <DataTemplate>
+                                                            <TextBox BorderThickness="0" VerticalAlignment="Center"
+                                                                     Text="{Binding AddressData, UpdateSourceTrigger=PropertyChanged}"
+                                                                     IsEnabled="{Binding StationType, Converter={StaticResource StationEnabled}, ConverterParameter='Cabinet,Assembly'}"/>
+                                                        </DataTemplate>
+                                                    </DataGridTemplateColumn.CellTemplate>
+                                                </DataGridTemplateColumn>
+                                                <DataGridTemplateColumn Header="{DynamicResource RegCabi}" Width="90">
+                                                    <DataGridTemplateColumn.CellTemplate>
+                                                        <DataTemplate>
+                                                            <TextBox BorderThickness="0" VerticalAlignment="Center"
+                                                                     Text="{Binding TotalRegisterData, UpdateSourceTrigger=PropertyChanged}"
+                                                                     IsEnabled="{Binding StationType, Converter={StaticResource StationEnabled}, ConverterParameter='Cabinet,Assembly'}"/>
+                                                        </DataTemplate>
+                                                    </DataGridTemplateColumn.CellTemplate>
+                                                </DataGridTemplateColumn>
+                                                <DataGridTemplateColumn Header="{DynamicResource DataDoor}" Width="110">
+                                                    <DataGridTemplateColumn.CellTemplate>
+                                                        <DataTemplate>
+                                                            <TextBox BorderThickness="0" VerticalAlignment="Center"
+                                                                     Text="{Binding AddressDataDoor, UpdateSourceTrigger=PropertyChanged}"
+                                                                     IsEnabled="{Binding StationType, Converter={StaticResource StationEnabled}, ConverterParameter='Door,Assembly'}"/>
+                                                        </DataTemplate>
+                                                    </DataGridTemplateColumn.CellTemplate>
+                                                </DataGridTemplateColumn>
+                                                <DataGridTemplateColumn Header="{DynamicResource RegDoor}" Width="90">
+                                                    <DataGridTemplateColumn.CellTemplate>
+                                                        <DataTemplate>
+                                                            <TextBox BorderThickness="0" VerticalAlignment="Center"
+                                                                     Text="{Binding TotalRegisterDoor, UpdateSourceTrigger=PropertyChanged}"
+                                                                     IsEnabled="{Binding StationType, Converter={StaticResource StationEnabled}, ConverterParameter='Door,Assembly'}"/>
+                                                        </DataTemplate>
+                                                    </DataGridTemplateColumn.CellTemplate>
+                                                </DataGridTemplateColumn>
+                                                <DataGridTextColumn Header="Alive(M)" Binding="{Binding AddressAlive}" Width="90"/>
+                                                <DataGridCheckBoxColumn Header="{DynamicResource Use}" Binding="{Binding IsUse}" Width="55"/>
+                                                <DataGridTemplateColumn Width="44" Header="">
+                                                    <DataGridTemplateColumn.CellTemplate>
+                                                        <DataTemplate>
+                                                            <Button Style="{StaticResource MaterialDesignIconButton}" Height="28" Width="28"
+                                                                    Command="{Binding DataContext.LineSetting.DeleteStationCommand, ElementName=SettingRoot}"
+                                                                    CommandParameter="{Binding}">
+                                                                <materialDesign:PackIcon Kind="Delete" Foreground="Red"/>
+                                                            </Button>
+                                                        </DataTemplate>
+                                                    </DataGridTemplateColumn.CellTemplate>
+                                                </DataGridTemplateColumn>
+                                            </DataGrid.Columns>
+                                        </DataGrid>
+                                    </StackPanel>
+                                </materialDesign:Card>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </TabItem>
+
+        <!-- ===== Tab Door-Cabinet Map ===== -->
+        <TabItem Header="{DynamicResource TabDoorMap}" DataContext="{Binding DoorMap}">
+            <Grid Margin="0,10,0,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <materialDesign:Card Margin="0,0,0,10" Padding="12">
+                    <WrapPanel Orientation="Horizontal">
+                        <TextBox materialDesign:HintAssist.Hint="{DynamicResource CabinetModel}" Width="160" Margin="0,0,8,4"
+                                 Text="{Binding NewCabinetModel, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBox materialDesign:HintAssist.Hint="{DynamicResource DoorModel}" Width="160" Margin="0,0,8,4"
+                                 Text="{Binding NewDoorModel, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBox materialDesign:HintAssist.Hint="{DynamicResource Quantity}" Width="80" Margin="0,0,8,4"
+                                 Text="{Binding NewQuantity, UpdateSourceTrigger=PropertyChanged}"/>
+                        <Button Content="{DynamicResource AddUpdate}" Command="{Binding AddCommand}" Margin="0,0,8,4"/>
+                        <Button Content="{DynamicResource ImportCsv}" Command="{Binding ImportCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,8,4"/>
+                        <Button Content="{DynamicResource ExportTemplate}" Command="{Binding ExportTemplateCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,8,4"/>
+                        <Button Content="{DynamicResource ExportData}" Command="{Binding ExportDataCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,16,4"/>
+                        <TextBox materialDesign:HintAssist.Hint="{DynamicResource SearchSerialModel}" Width="180" Margin="0,0,0,4"
+                                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
+                    </WrapPanel>
+                </materialDesign:Card>
+
+                <materialDesign:Card Grid.Row="1" Padding="0">
+                    <DataGrid ItemsSource="{Binding Items}" AutoGenerateColumns="False" CanUserAddRows="False"
+                              HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                              materialDesign:DataGridAssist.CellPadding="8,6" AlternatingRowBackground="#F5F5F5">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{DynamicResource CabinetModel}" Binding="{Binding CabinetModel}" Width="*"/>
+                            <DataGridTextColumn Header="{DynamicResource DoorModel}" Binding="{Binding DoorModel}" Width="*"/>
+                            <DataGridTextColumn Header="{DynamicResource Quantity}" Binding="{Binding Quantity}" Width="90"/>
+                            <DataGridTemplateColumn Width="90">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Style="{StaticResource MaterialDesignIconButton}" Height="28" Width="28" ToolTip="Lưu"
+                                                    Command="{Binding DataContext.SaveCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}">
+                                                <materialDesign:PackIcon Kind="ContentSave"/>
+                                            </Button>
+                                            <Button Style="{StaticResource MaterialDesignIconButton}" Height="28" Width="28" ToolTip="Xóa"
+                                                    Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}">
+                                                <materialDesign:PackIcon Kind="Delete" Foreground="Red"/>
+                                            </Button>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </materialDesign:Card>
+
+                <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
+                    <Button Style="{StaticResource MaterialDesignIconButton}" Command="{Binding FirstPageCommand}">
+                        <materialDesign:PackIcon Kind="PageFirst"/>
+                    </Button>
+                    <Button Style="{StaticResource MaterialDesignIconButton}" Command="{Binding PrevPageCommand}">
+                        <materialDesign:PackIcon Kind="ChevronLeft"/>
+                    </Button>
+                    <TextBlock Text="{Binding PageInfo}" VerticalAlignment="Center" Margin="12,0" FontWeight="Bold"/>
+                    <Button Style="{StaticResource MaterialDesignIconButton}" Command="{Binding NextPageCommand}">
+                        <materialDesign:PackIcon Kind="ChevronRight"/>
+                    </Button>
+                    <Button Style="{StaticResource MaterialDesignIconButton}" Command="{Binding LastPageCommand}">
+                        <materialDesign:PackIcon Kind="PageLast"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </TabItem>
+    </TabControl>
+</UserControl>

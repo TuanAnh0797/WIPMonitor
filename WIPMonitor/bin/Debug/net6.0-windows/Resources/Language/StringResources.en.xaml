@@ -1,0 +1,92 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <sys:String x:Key="AppTitle">WIP Monitor — Refrigerator</sys:String>
+
+    <!-- Menu -->
+    <sys:String x:Key="Home">Home</sys:String>
+    <sys:String x:Key="History">History</sys:String>
+    <sys:String x:Key="Setting">Settings</sys:String>
+    <sys:String x:Key="Users">Users</sys:String>
+    <sys:String x:Key="Version">Version 2025</sys:String>
+
+    <!-- Avatar menu -->
+    <sys:String x:Key="Login">Login</sys:String>
+    <sys:String x:Key="Logout">Logout</sys:String>
+    <sys:String x:Key="UserManagement">User management</sys:String>
+    <sys:String x:Key="Language">Language</sys:String>
+
+    <!-- Home -->
+    <sys:String x:Key="ShowLine">Show line:</sys:String>
+    <sys:String x:Key="HideHint">(Hiding a line only hides the UI — PLC keeps running)</sys:String>
+    <sys:String x:Key="Door">Door</sys:String>
+    <sys:String x:Key="Cabinet">Cabinet</sys:String>
+    <sys:String x:Key="Running">● running</sys:String>
+    <sys:String x:Key="Serial">Serial</sys:String>
+    <sys:String x:Key="Time">Time</sys:String>
+
+    <!-- Login -->
+    <sys:String x:Key="Account">Account</sys:String>
+    <sys:String x:Key="Password">Password</sys:String>
+    <sys:String x:Key="RememberMe">Remember me</sys:String>
+    <sys:String x:Key="LoginButton">LOGIN</sys:String>
+    <sys:String x:Key="Cancel">Cancel</sys:String>
+    <sys:String x:Key="LoginFail">Wrong account or password!</sys:String>
+
+    <!-- History -->
+    <sys:String x:Key="SearchSerial">Search serial</sys:String>
+    <sys:String x:Key="Type">Type</sys:String>
+    <sys:String x:Key="Status">Status</sys:String>
+    <sys:String x:Key="All">All</sys:String>
+    <sys:String x:Key="Ready">Ready</sys:String>
+    <sys:String x:Key="Assembled">Assembled</sys:String>
+    <sys:String x:Key="Refresh">Refresh</sys:String>
+    <sys:String x:Key="ExportExcel">Export Excel</sys:String>
+    <sys:String x:Key="Model">Model</sys:String>
+    <sys:String x:Key="SourceLine">Source line</sys:String>
+    <sys:String x:Key="InsertTime">Insert time</sys:String>
+    <sys:String x:Key="ConsumedTime">Assembled time</sys:String>
+
+    <!-- Setting -->
+    <sys:String x:Key="TabLineStation">Line &amp; Station</sys:String>
+    <sys:String x:Key="NewLineName">New line name</sys:String>
+    <sys:String x:Key="AddLine">Add line</sys:String>
+    <sys:String x:Key="SaveAll">Save all &amp; apply</sys:String>
+    <sys:String x:Key="RunBackground">Run in background</sys:String>
+    <sys:String x:Key="ShowUI">Show UI</sys:String>
+    <sys:String x:Key="StationName">Station name</sys:String>
+    <sys:String x:Key="Use">Use</sys:String>
+    <sys:String x:Key="AddUpdate">Add/Update</sys:String>
+    <sys:String x:Key="ImportCsv">Import CSV</sys:String>
+    <sys:String x:Key="SearchSerialModel">Search serial/model</sys:String>
+
+    <!-- User management -->
+    <sys:String x:Key="UserId">UserID</sys:String>
+    <sys:String x:Key="Name">Name</sys:String>
+    <sys:String x:Key="Role">Role</sys:String>
+    <sys:String x:Key="Add">Add</sys:String>
+    <sys:String x:Key="Page">Page</sys:String>
+    <sys:String x:Key="Total">Total</sys:String>
+    <sys:String x:Key="ByModel">By model:</sys:String>
+    <sys:String x:Key="CabinetShow">Cabinets/page:</sys:String>
+    <sys:String x:Key="MaxFontSize">Max font size</sys:String>
+    <sys:String x:Key="Action">Action</sys:String>
+    <sys:String x:Key="TabDoorMap">Door-Cabinet map</sys:String>
+    <sys:String x:Key="CabinetModel">Cabinet model</sys:String>
+    <sys:String x:Key="DoorModel">Door model</sys:String>
+    <sys:String x:Key="DataDoor">Door data(D)</sys:String>
+    <sys:String x:Key="RegDoor">Door reg</sys:String>
+    <sys:String x:Key="DataCabi">Cabinet data(D)</sys:String>
+    <sys:String x:Key="RegCabi">Cabinet reg</sys:String>
+    <sys:String x:Key="PlcStatus">PLC connection status</sys:String>
+    <sys:String x:Key="NoPlc">No PLC connection (no station configured or not running).</sys:String>
+    <sys:String x:Key="TimeFontSize">Time font size</sys:String>
+    <sys:String x:Key="CabinetPageDefault">Default cabinets/page</sys:String>
+    <sys:String x:Key="ExportTemplate">Export template</sys:String>
+    <sys:String x:Key="ExportData">Export data</sys:String>
+    <sys:String x:Key="DisplayConfig">Display config:</sys:String>
+    <sys:String x:Key="SaveRole">Save role</sys:String>
+    <sys:String x:Key="ChangePassword">Change password</sys:String>
+    <sys:String x:Key="Quantity">Quantity</sys:String>
+</ResourceDictionary>

@@ -1,0 +1,93 @@
+<UserControl x:Class="WIPMonitor.UserControls.History.UCHistory"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+             Background="#ECEFF1">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Vùng bộ lọc -->
+        <materialDesign:Card Grid.Row="0" Margin="0,0,0,10" Padding="12">
+            <StackPanel Orientation="Horizontal">
+                <TextBox materialDesign:HintAssist.Hint="{DynamicResource SearchSerial}" Width="200" Margin="0,0,8,0"
+                         Text="{Binding SearchSerial, UpdateSourceTrigger=PropertyChanged}"/>
+                <ComboBox materialDesign:HintAssist.Hint="{DynamicResource Type}" Width="120" Margin="0,0,8,0"
+                          SelectedValuePath="Tag" SelectedValue="{Binding FilterType}">
+                    <ComboBoxItem Content="{DynamicResource All}" Tag="-1"/>
+                    <ComboBoxItem Content="{DynamicResource Door}" Tag="0"/>
+                    <ComboBoxItem Content="{DynamicResource Cabinet}" Tag="1"/>
+                </ComboBox>
+                <ComboBox materialDesign:HintAssist.Hint="{DynamicResource Status}" Width="140" Margin="0,0,8,0"
+                          SelectedValuePath="Tag" SelectedValue="{Binding FilterStatus}">
+                    <ComboBoxItem Content="{DynamicResource All}" Tag="-1"/>
+                    <ComboBoxItem Content="{DynamicResource Ready}" Tag="0"/>
+                    <ComboBoxItem Content="{DynamicResource Assembled}" Tag="1"/>
+                </ComboBox>
+                <Button Content="{DynamicResource Refresh}" Command="{Binding LoadCommand}" Margin="0,0,8,0" Style="{StaticResource MaterialDesignOutlinedButton}"/>
+                <Button Content="{DynamicResource ExportExcel}" Command="{Binding ExportCommand}" Style="{StaticResource MaterialDesignRaisedButton}"/>
+            </StackPanel>
+        </materialDesign:Card>
+
+        <!-- Vùng bảng dữ liệu -->
+        <materialDesign:Card Grid.Row="1" Padding="0">
+            <DataGrid ItemsSource="{Binding Items}" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                      HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                      materialDesign:DataGridAssist.CellPadding="8,6" AlternatingRowBackground="#F5F5F5">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{DynamicResource Serial}" Binding="{Binding Serial}" Width="*"/>
+                    <DataGridTextColumn Header="{DynamicResource Type}" Binding="{Binding ProductType, Converter={StaticResource TypeToText}}" Width="90"/>
+                    <DataGridTextColumn Header="{DynamicResource Model}" Binding="{Binding Model}" Width="160"/>
+                    <DataGridTextColumn Header="{DynamicResource SourceLine}" Binding="{Binding SourceLineName}" Width="120"/>
+                    <DataGridTextColumn Header="{DynamicResource Status}" Binding="{Binding Status, Converter={StaticResource StatusToText}}" Width="110"/>
+                    <DataGridTextColumn Header="{DynamicResource InsertTime}" Binding="{Binding DateTimeInsertDisplay}" Width="160"/>
+                    <DataGridTextColumn Header="{DynamicResource ConsumedTime}" Binding="{Binding DateTimeConsumedDisplay}" Width="160"/>
+                    <DataGridTemplateColumn Width="130" Header="{DynamicResource Action}">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Style="{StaticResource MaterialDesignIconButton}" Height="28" Width="28" ToolTip="{DynamicResource Ready}"
+                                            Command="{Binding DataContext.SetReadyCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                            CommandParameter="{Binding}">
+                                        <materialDesign:PackIcon Kind="CheckCircleOutline" Foreground="#0F6E56"/>
+                                    </Button>
+                                    <Button Style="{StaticResource MaterialDesignIconButton}" Height="28" Width="28" ToolTip="{DynamicResource Assembled}"
+                                            Command="{Binding DataContext.SetAssembledCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                            CommandParameter="{Binding}">
+                                        <materialDesign:PackIcon Kind="Wrench" Foreground="#854F0B"/>
+                                    </Button>
+                                    <Button Style="{StaticResource MaterialDesignIconButton}" Height="28" Width="28" ToolTip="Delete"
+                                            Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                            CommandParameter="{Binding}">
+                                        <materialDesign:PackIcon Kind="Delete" Foreground="Red"/>
+                                    </Button>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </materialDesign:Card>
+
+        <!-- Thanh phân trang -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
+            <Button Style="{StaticResource MaterialDesignIconButton}" Command="{Binding FirstPageCommand}" ToolTip="First">
+                <materialDesign:PackIcon Kind="PageFirst"/>
+            </Button>
+            <Button Style="{StaticResource MaterialDesignIconButton}" Command="{Binding PrevPageCommand}" ToolTip="Previous">
+                <materialDesign:PackIcon Kind="ChevronLeft"/>
+            </Button>
+            <TextBlock Text="{Binding PageInfo}" VerticalAlignment="Center" Margin="12,0" FontWeight="Bold"/>
+            <Button Style="{StaticResource MaterialDesignIconButton}" Command="{Binding NextPageCommand}" ToolTip="Next">
+                <materialDesign:PackIcon Kind="ChevronRight"/>
+            </Button>
+            <Button Style="{StaticResource MaterialDesignIconButton}" Command="{Binding LastPageCommand}" ToolTip="Last">
+                <materialDesign:PackIcon Kind="PageLast"/>
+            </Button>
+        </StackPanel>
+    </Grid>
+</UserControl>

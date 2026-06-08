@@ -1,0 +1,22 @@
+<Application x:Class="WIPMonitor.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:conv="clr-namespace:WIPMonitor.Converter">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <materialDesign:CustomColorTheme BaseTheme="Light" PrimaryColor="#0033A0" SecondaryColor="#0072CE" />
+                <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesign2.Defaults.xaml" />
+                <ResourceDictionary Source="Resources/Language/StringResources.vi.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <conv:BoolToVisibilityConverter x:Key="BoolToVis" />
+            <conv:ProductTypeToTextConverter x:Key="TypeToText" />
+            <conv:StockStatusToTextConverter x:Key="StatusToText" />
+            <conv:ZeroToVisibilityConverter x:Key="ZeroToVis" />
+            <conv:StationTypeEnabledConverter x:Key="StationEnabled" />
+            <conv:JoinPipeConverter x:Key="JoinPipe" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

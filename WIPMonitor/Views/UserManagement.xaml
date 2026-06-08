@@ -1,0 +1,65 @@
+<Window x:Class="WIPMonitor.Views.UserManagement"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+        Background="{DynamicResource MaterialDesignPaper}"
+        FontFamily="{DynamicResource MaterialDesignFont}"
+        WindowStartupLocation="CenterScreen"
+        Title="{DynamicResource UserManagement}" Height="480" Width="640">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+            <TextBox materialDesign:HintAssist.Hint="{DynamicResource UserId}" Width="100" Margin="0,0,8,0" Text="{Binding NewUserId, UpdateSourceTrigger=PropertyChanged}"/>
+            <TextBox materialDesign:HintAssist.Hint="{DynamicResource Name}" Width="120" Margin="0,0,8,0" Text="{Binding NewUserName, UpdateSourceTrigger=PropertyChanged}"/>
+            <TextBox materialDesign:HintAssist.Hint="{DynamicResource Password}" Width="100" Margin="0,0,8,0" Text="{Binding NewPassword, UpdateSourceTrigger=PropertyChanged}"/>
+            <ComboBox materialDesign:HintAssist.Hint="{DynamicResource Role}" Width="100" Margin="0,0,8,0" SelectedValue="{Binding NewRole}" SelectedValuePath="Content">
+                <ComboBoxItem Content="Admin"/>
+                <ComboBoxItem Content="Operator"/>
+            </ComboBox>
+            <Button Content="{DynamicResource Add}" Command="{Binding AddCommand}" VerticalAlignment="Bottom"/>
+        </StackPanel>
+        <DataGrid Grid.Row="1" ItemsSource="{Binding Users}" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="{DynamicResource UserId}" Binding="{Binding UserID}" Width="*"/>
+                <DataGridTextColumn Header="{DynamicResource Name}" Binding="{Binding UserName}" Width="*"/>
+                <DataGridTemplateColumn Header="{DynamicResource Role}" Width="140">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <ComboBox SelectedItem="{Binding Role, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" BorderThickness="0">
+                                <sys:String xmlns:sys="clr-namespace:System;assembly=mscorlib">Admin</sys:String>
+                                <sys:String xmlns:sys="clr-namespace:System;assembly=mscorlib">Operator</sys:String>
+                            </ComboBox>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="{DynamicResource Action}" Width="150">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource MaterialDesignIconButton}" Height="30" Width="30" ToolTip="{DynamicResource SaveRole}"
+                                        Command="{Binding DataContext.SaveRoleCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                        CommandParameter="{Binding}">
+                                    <materialDesign:PackIcon Kind="ShieldAccount" Foreground="#0033A0"/>
+                                </Button>
+                                <Button Style="{StaticResource MaterialDesignIconButton}" Height="30" Width="30" ToolTip="{DynamicResource ChangePassword}"
+                                        Command="{Binding DataContext.ChangePasswordCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                        CommandParameter="{Binding}">
+                                    <materialDesign:PackIcon Kind="Key" Foreground="#854F0B"/>
+                                </Button>
+                                <Button Style="{StaticResource MaterialDesignIconButton}" Height="30" Width="30" ToolTip="Delete"
+                                        Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                        CommandParameter="{Binding}">
+                                    <materialDesign:PackIcon Kind="Delete" Foreground="Red"/>
+                                </Button>
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</Window>

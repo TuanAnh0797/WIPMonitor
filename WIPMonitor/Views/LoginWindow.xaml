@@ -1,0 +1,25 @@
+<Window x:Class="WIPMonitor.Views.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+        Background="{DynamicResource MaterialDesignPaper}"
+        FontFamily="{DynamicResource MaterialDesignFont}"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
+        SizeToContent="Height"
+        Title="{DynamicResource Login}" Width="380" MinHeight="420">
+    <StackPanel Margin="30,24">
+        <materialDesign:PackIcon Kind="AccountCircle" Width="64" Height="64" HorizontalAlignment="Center" Foreground="{DynamicResource PrimaryHueMidBrush}"/>
+        <TextBlock Text="{DynamicResource Login}" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,8,0,20"/>
+        <TextBox materialDesign:HintAssist.Hint="{DynamicResource Account}" Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                 Text="{Binding UserID, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,16"/>
+        <PasswordBox x:Name="Pwd" materialDesign:HintAssist.Hint="{DynamicResource Password}" Style="{StaticResource MaterialDesignOutlinedPasswordBox}"
+                     PasswordChanged="Pwd_PasswordChanged" Margin="0,0,0,12"/>
+        <CheckBox Content="{DynamicResource RememberMe}" IsChecked="{Binding IsRemember}"/>
+        <TextBlock Text="{Binding Status}" Foreground="Red" HorizontalAlignment="Center" Margin="0,6" TextWrapping="Wrap"/>
+        <Button Content="{DynamicResource LoginButton}" Command="{Binding LoginCommand}" IsDefault="True"
+                Style="{StaticResource MaterialDesignRaisedButton}" Height="42" Margin="0,8,0,0"/>
+        <Button Content="{DynamicResource Cancel}" Command="{Binding CloseCommand}" IsCancel="True"
+                Style="{StaticResource MaterialDesignOutlinedButton}" Height="38" Margin="0,8,0,0"/>
+    </StackPanel>
+</Window>
