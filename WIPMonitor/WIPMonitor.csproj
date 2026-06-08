@@ -8,6 +8,7 @@
     <UseWPF>true</UseWPF>
     <RootNamespace>WIPMonitor</RootNamespace>
     <AssemblyName>WIPMonitor</AssemblyName>
+    <ApplicationIcon>wip.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -34,6 +35,7 @@
     <Content Include="Resources\Language\StringResources.en.xaml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="wip.ico" />
   </ItemGroup>
 
 </Project>

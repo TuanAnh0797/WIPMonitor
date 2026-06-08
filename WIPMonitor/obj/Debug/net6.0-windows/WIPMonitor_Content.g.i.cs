@@ -10,5 +10,6 @@
 
 [assembly: System.Windows.Resources.AssemblyAssociatedContentFileAttribute("resources/language/stringresources.vi.xaml")]
 [assembly: System.Windows.Resources.AssemblyAssociatedContentFileAttribute("resources/language/stringresources.en.xaml")]
+[assembly: System.Windows.Resources.AssemblyAssociatedContentFileAttribute("wip.ico")]
 
 
