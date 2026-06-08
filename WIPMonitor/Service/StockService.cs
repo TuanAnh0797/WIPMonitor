@@ -98,38 +98,35 @@ public class StockService
         }
         else
         {
-            // Trường hợp 2: chỉ có cabinet -> tra TẤT CẢ dòng master của model cabinet,
-            // mỗi dòng trừ <Quantity> cánh Ready (cũ nhất trước) của model cánh tương ứng.
-            var maps = await db.DoorCabinetMaps.AsNoTracking()
-                .Where(m => m.CabinetModel == cabinet.Model)
-                .ToListAsync();
+            // Trường hợp 2: chỉ có cabinet -> tra dòng master của model cabinet,
+            // mỗi door model có giá trị trừ 1 cánh Ready (cũ nhất trước). Tỉ lệ cố định 1:1.
+            var map = await db.DoorCabinetMaps.AsNoTracking()
+                .FirstOrDefaultAsync(m => m.CabinetModel == cabinet.Model);
 
-            if (maps.Count == 0)
+            if (map == null)
             {
                 Log($"[Assembly line {lineId}] Cabinet model '{cabinet.Model}' chưa khai báo trong master -> không trừ cánh.");
             }
             else
             {
-                foreach (var map in maps)
+                foreach (var doorModel in map.GetDoorModels())
                 {
-                    int need = map.Quantity > 0 ? map.Quantity : 1;
-
-                    var doors = await db.Stocks
+                    var door = await db.Stocks
                         .Where(s => s.ProductType == ProductType.Door
-                                    && s.Model == map.DoorModel
+                                    && s.Model == doorModel
                                     && s.Status == StockStatus.Ready)
                         .OrderBy(s => s.DateTimeInsert)
-                        .Take(need)
-                        .ToListAsync();
+                        .FirstOrDefaultAsync();
 
-                    foreach (var d in doors)
+                    if (door != null)
                     {
-                        MarkAssembled(d, lineId);
-                        affectedLines.Add(d.SourceLineId);
+                        MarkAssembled(door, lineId);
+                        affectedLines.Add(door.SourceLineId);
                     }
-
-                    if (doors.Count < need)
-                        Log($"[Assembly line {lineId}] Cabinet '{cabinetSerial}': cần {need} cánh model '{map.DoorModel}' nhưng chỉ còn {doors.Count} -> đã trừ {doors.Count}, thiếu {need - doors.Count}.");
+                    else
+                    {
+                        Log($"[Assembly line {lineId}] Cabinet '{cabinetSerial}': cần 1 cánh model '{doorModel}' nhưng không còn cánh Ready -> bỏ qua.");
+                    }
                 }
             }
         }

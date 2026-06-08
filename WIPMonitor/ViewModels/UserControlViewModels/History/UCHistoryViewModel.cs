@@ -21,9 +21,13 @@ public partial class UCHistoryViewModel : ObservableObject
 
     public ObservableCollection<Stock> Items { get; } = new();
 
+    // Danh sách line cho ComboBox lọc (mục đầu = Tất cả, Id = -1)
+    public ObservableCollection<LineFilterItem> LineOptions { get; } = new();
+
     [ObservableProperty] private string searchSerial = "";
     [ObservableProperty] private string filterType = "-1";     // -1 = tất cả, 0 = Door, 1 = Cabinet
     [ObservableProperty] private string filterStatus = "-1";   // -1 = tất cả, 0 = Ready, 1 = Assembled
+    [ObservableProperty] private int filterLineId = -1;        // -1 = tất cả
 
     // ===== Phân trang =====
     [ObservableProperty] private int currentPage = 1;
@@ -36,13 +40,25 @@ public partial class UCHistoryViewModel : ObservableObject
         _provider = provider;
         _stockService = stockService;
         _exportService = exportService;
+        LoadLineOptions();
         Load();
+    }
+
+    private void LoadLineOptions()
+    {
+        LineOptions.Clear();
+        LineOptions.Add(new LineFilterItem { Id = -1, Name = "Tất cả line" });
+        using var scope = _provider.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        foreach (var l in db.Lines.AsNoTracking().OrderBy(l => l.DisplayOrder).ToList())
+            LineOptions.Add(new LineFilterItem { Id = l.Id, Name = l.LineName });
     }
 
     // Đổi bộ lọc -> về trang 1 rồi tải lại
     partial void OnSearchSerialChanged(string value) => ResetAndLoad();
     partial void OnFilterTypeChanged(string value) => ResetAndLoad();
     partial void OnFilterStatusChanged(string value) => ResetAndLoad();
+    partial void OnFilterLineIdChanged(int value) => ResetAndLoad();
 
     private void ResetAndLoad()
     {
@@ -68,6 +84,9 @@ public partial class UCHistoryViewModel : ObservableObject
         int fs = ParseFilter(FilterStatus);
         if (fs >= 0)
             q = q.Where(s => (int)s.Status == fs);
+
+        if (FilterLineId >= 0)
+            q = q.Where(s => s.SourceLineId == FilterLineId);
 
         TotalCount = q.Count();
         TotalPages = Math.Max(1, (int)Math.Ceiling(TotalCount / (double)PageSize));
@@ -155,6 +174,7 @@ public partial class UCHistoryViewModel : ObservableObject
             if (ft >= 0) q = q.Where(s => (int)s.ProductType == ft);
             int fs = ParseFilter(FilterStatus);
             if (fs >= 0) q = q.Where(s => (int)s.Status == fs);
+            if (FilterLineId >= 0) q = q.Where(s => s.SourceLineId == FilterLineId);
             var all = q.OrderByDescending(s => s.DateTimeInsert).ToList();
 
             // Gán tên line nguồn để export hiển thị tên thay vì ID
@@ -170,4 +190,11 @@ public partial class UCHistoryViewModel : ObservableObject
             MessageBox.Show($"Lỗi export: {ex.Message}", "Export", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
+}
+
+/// <summary>Mục chọn line trong ComboBox lọc lịch sử (Id = -1 nghĩa là tất cả).</summary>
+public class LineFilterItem
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = "";
 }

@@ -36,8 +36,17 @@ public class ExportService
     // ===== MASTER (DoorCabinetMap) =====
     public void ExportDoorCabinetMap(string filePath, IEnumerable<DoorCabinetMap> maps)
     {
-        var headers = new[] { "CabinetModel", "DoorModel", "Quantity" };
-        var rows = maps.Select(m => new object[] { m.CabinetModel, m.DoorModel, m.Quantity });
+        var headers = new[]
+        {
+            "CabinetModel", "DoorModel1", "DoorModel2", "DoorModel3", "DoorModel4", "DoorModel5",
+            "DoorModel6", "DoorModel7", "DoorModel8", "DoorModel9", "DoorModel10"
+        };
+        var rows = maps.Select(m => new object[]
+        {
+            m.CabinetModel,
+            m.DoorModel1, m.DoorModel2, m.DoorModel3, m.DoorModel4, m.DoorModel5,
+            m.DoorModel6, m.DoorModel7, m.DoorModel8, m.DoorModel9, m.DoorModel10
+        });
 
         if (IsCsv(filePath)) WriteCsv(filePath, headers, rows);
         else WriteXlsx(filePath, "DoorCabinetMap", headers, rows);
@@ -46,12 +55,15 @@ public class ExportService
     // ===== TEMPLATE import master =====
     public void ExportMasterTemplate(string filePath)
     {
-        var headers = new[] { "CabinetModel", "DoorModel", "Quantity" };
+        var headers = new[]
+        {
+            "CabinetModel", "DoorModel1", "DoorModel2", "DoorModel3", "DoorModel4", "DoorModel5",
+            "DoorModel6", "DoorModel7", "DoorModel8", "DoorModel9", "DoorModel10"
+        };
         var rows = new List<object[]>
         {
-            new object[] { "NR-BD41WGVB1", "NR-DOORAAA01", 1 },
-            new object[] { "NR-BD41WGVB1", "NR-DOORBBB01", 2 },
-            new object[] { "NR-SV341MPV1", "NR-DOORBBB01", 1 }
+            new object[] { "NR-BD41WGVB1", "NR-DOORAAA01", "NR-DOORBBB01", "", "", "", "", "", "", "", "" },
+            new object[] { "NR-SV341MPV1", "NR-DOORBBB01", "", "", "", "", "", "", "", "", "" }
         };
 
         if (IsCsv(filePath)) WriteCsv(filePath, headers, rows);

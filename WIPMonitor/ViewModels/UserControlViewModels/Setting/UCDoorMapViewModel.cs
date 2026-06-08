@@ -20,9 +20,19 @@ public partial class UCDoorMapViewModel : ObservableObject
 
     public ObservableCollection<DoorCabinetMap> Items { get; } = new();
 
+    // Form thêm: 1 cabinet + tối đa 10 door model
     [ObservableProperty] private string newCabinetModel = "";
-    [ObservableProperty] private string newDoorModel = "";
-    [ObservableProperty] private int newQuantity = 1;
+    [ObservableProperty] private string newDoorModel1 = "";
+    [ObservableProperty] private string newDoorModel2 = "";
+    [ObservableProperty] private string newDoorModel3 = "";
+    [ObservableProperty] private string newDoorModel4 = "";
+    [ObservableProperty] private string newDoorModel5 = "";
+    [ObservableProperty] private string newDoorModel6 = "";
+    [ObservableProperty] private string newDoorModel7 = "";
+    [ObservableProperty] private string newDoorModel8 = "";
+    [ObservableProperty] private string newDoorModel9 = "";
+    [ObservableProperty] private string newDoorModel10 = "";
+
     [ObservableProperty] private string searchText = "";
 
     [ObservableProperty] private int currentPage = 1;
@@ -44,7 +54,13 @@ public partial class UCDoorMapViewModel : ObservableObject
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var q = db.DoorCabinetMaps.AsNoTracking().AsQueryable();
         if (!string.IsNullOrWhiteSpace(SearchText))
-            q = q.Where(m => m.CabinetModel.Contains(SearchText) || m.DoorModel.Contains(SearchText));
+            q = q.Where(m =>
+                m.CabinetModel.Contains(SearchText)
+                || m.DoorModel1.Contains(SearchText) || m.DoorModel2.Contains(SearchText)
+                || m.DoorModel3.Contains(SearchText) || m.DoorModel4.Contains(SearchText)
+                || m.DoorModel5.Contains(SearchText) || m.DoorModel6.Contains(SearchText)
+                || m.DoorModel7.Contains(SearchText) || m.DoorModel8.Contains(SearchText)
+                || m.DoorModel9.Contains(SearchText) || m.DoorModel10.Contains(SearchText));
 
         TotalCount = q.Count();
         TotalPages = Math.Max(1, (int)Math.Ceiling(TotalCount / (double)PageSize));
@@ -79,22 +95,33 @@ public partial class UCDoorMapViewModel : ObservableObject
     [RelayCommand]
     private void Add()
     {
-        if (string.IsNullOrWhiteSpace(NewCabinetModel) || string.IsNullOrWhiteSpace(NewDoorModel)) return;
+        if (string.IsNullOrWhiteSpace(NewCabinetModel)) return;
         using var scope = _provider.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var cab = NewCabinetModel.Trim();
-        var door = NewDoorModel.Trim();
-        var qty = NewQuantity > 0 ? NewQuantity : 1;
 
-        // Unique theo cặp (cabinet + door): trùng cặp -> cập nhật số lượng, khác -> thêm dòng mới
-        var existing = db.DoorCabinetMaps.FirstOrDefault(m => m.CabinetModel == cab && m.DoorModel == door);
+        // Unique theo CabinetModel: trùng -> ghi đè 10 cột, khác -> thêm dòng mới
+        var existing = db.DoorCabinetMaps.FirstOrDefault(m => m.CabinetModel == cab);
         if (existing == null)
-            db.DoorCabinetMaps.Add(new DoorCabinetMap { CabinetModel = cab, DoorModel = door, Quantity = qty, UpdateTime = DateTime.Now });
-        else
-        { existing.Quantity = qty; existing.UpdateTime = DateTime.Now; }
+        {
+            existing = new DoorCabinetMap { CabinetModel = cab };
+            db.DoorCabinetMaps.Add(existing);
+        }
+        existing.DoorModel1 = NewDoorModel1.Trim();
+        existing.DoorModel2 = NewDoorModel2.Trim();
+        existing.DoorModel3 = NewDoorModel3.Trim();
+        existing.DoorModel4 = NewDoorModel4.Trim();
+        existing.DoorModel5 = NewDoorModel5.Trim();
+        existing.DoorModel6 = NewDoorModel6.Trim();
+        existing.DoorModel7 = NewDoorModel7.Trim();
+        existing.DoorModel8 = NewDoorModel8.Trim();
+        existing.DoorModel9 = NewDoorModel9.Trim();
+        existing.DoorModel10 = NewDoorModel10.Trim();
+        existing.UpdateTime = DateTime.Now;
         db.SaveChanges();
-        NewCabinetModel = NewDoorModel = "";
-        NewQuantity = 1;
+
+        NewCabinetModel = NewDoorModel1 = NewDoorModel2 = NewDoorModel3 = NewDoorModel4 = NewDoorModel5 =
+            NewDoorModel6 = NewDoorModel7 = NewDoorModel8 = NewDoorModel9 = NewDoorModel10 = "";
         Load();
     }
 
@@ -105,7 +132,22 @@ public partial class UCDoorMapViewModel : ObservableObject
         using var scope = _provider.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var m = db.DoorCabinetMaps.FirstOrDefault(x => x.Id == item.Id);
-        if (m != null) { m.CabinetModel = item.CabinetModel; m.DoorModel = item.DoorModel; m.UpdateTime = DateTime.Now; db.SaveChanges(); }
+        if (m != null)
+        {
+            m.CabinetModel = item.CabinetModel?.Trim() ?? "";
+            m.DoorModel1 = item.DoorModel1?.Trim() ?? "";
+            m.DoorModel2 = item.DoorModel2?.Trim() ?? "";
+            m.DoorModel3 = item.DoorModel3?.Trim() ?? "";
+            m.DoorModel4 = item.DoorModel4?.Trim() ?? "";
+            m.DoorModel5 = item.DoorModel5?.Trim() ?? "";
+            m.DoorModel6 = item.DoorModel6?.Trim() ?? "";
+            m.DoorModel7 = item.DoorModel7?.Trim() ?? "";
+            m.DoorModel8 = item.DoorModel8?.Trim() ?? "";
+            m.DoorModel9 = item.DoorModel9?.Trim() ?? "";
+            m.DoorModel10 = item.DoorModel10?.Trim() ?? "";
+            m.UpdateTime = DateTime.Now;
+            db.SaveChanges();
+        }
     }
 
     [RelayCommand]
@@ -176,18 +218,30 @@ public partial class UCDoorMapViewModel : ObservableObject
             {
                 if (string.IsNullOrWhiteSpace(line)) continue;
                 var p = line.Split(',');
-                if (p.Length < 2) continue;
                 var cab = p[0].Trim();
-                var door = p[1].Trim();
-                if (string.IsNullOrEmpty(cab) || string.IsNullOrEmpty(door)) continue;
+                if (string.IsNullOrEmpty(cab)) continue;
                 if (cab.Equals("CabinetModel", StringComparison.OrdinalIgnoreCase)) continue; // header
 
-                int qty = 1;
-                if (p.Length >= 3 && int.TryParse(p[2].Trim(), out var q) && q > 0) qty = q;
+                // Lấy tối đa 10 cột door (cột thiếu coi như rỗng)
+                string Col(int i) => p.Length > i ? p[i].Trim() : "";
 
-                var ex = db.DoorCabinetMaps.FirstOrDefault(m => m.CabinetModel == cab && m.DoorModel == door);
-                if (ex == null) db.DoorCabinetMaps.Add(new DoorCabinetMap { CabinetModel = cab, DoorModel = door, Quantity = qty, UpdateTime = DateTime.Now });
-                else { ex.Quantity = qty; ex.UpdateTime = DateTime.Now; }
+                var ex = db.DoorCabinetMaps.FirstOrDefault(m => m.CabinetModel == cab);
+                if (ex == null)
+                {
+                    ex = new DoorCabinetMap { CabinetModel = cab };
+                    db.DoorCabinetMaps.Add(ex);
+                }
+                ex.DoorModel1 = Col(1);
+                ex.DoorModel2 = Col(2);
+                ex.DoorModel3 = Col(3);
+                ex.DoorModel4 = Col(4);
+                ex.DoorModel5 = Col(5);
+                ex.DoorModel6 = Col(6);
+                ex.DoorModel7 = Col(7);
+                ex.DoorModel8 = Col(8);
+                ex.DoorModel9 = Col(9);
+                ex.DoorModel10 = Col(10);
+                ex.UpdateTime = DateTime.Now;
                 n++;
             }
             db.SaveChanges();

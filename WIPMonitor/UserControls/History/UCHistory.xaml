@@ -28,6 +28,9 @@
                     <ComboBoxItem Content="{DynamicResource Ready}" Tag="0"/>
                     <ComboBoxItem Content="{DynamicResource Assembled}" Tag="1"/>
                 </ComboBox>
+                <ComboBox materialDesign:HintAssist.Hint="{DynamicResource SourceLine}" Width="150" Margin="0,0,8,0"
+                          ItemsSource="{Binding LineOptions}" DisplayMemberPath="Name"
+                          SelectedValuePath="Id" SelectedValue="{Binding FilterLineId}"/>
                 <Button Content="{DynamicResource Refresh}" Command="{Binding LoadCommand}" Margin="0,0,8,0" Style="{StaticResource MaterialDesignOutlinedButton}"/>
                 <Button Content="{DynamicResource ExportExcel}" Command="{Binding ExportCommand}" Style="{StaticResource MaterialDesignRaisedButton}"/>
             </StackPanel>

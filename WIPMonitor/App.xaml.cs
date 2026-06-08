@@ -135,13 +135,13 @@ public partial class App : Application
             await db.SaveChangesAsync();
         }
 
-        // Master: model cabinet -> model cánh (12 ký tự đầu serial)
+        // Master: model cabinet -> các model cánh (tỉ lệ 1:1 mỗi cột)
         if (!db.DoorCabinetMaps.Any())
         {
             db.DoorCabinetMaps.AddRange(
-                new DoorCabinetMap { CabinetModel = "NR-BD41WGVB1", DoorModel = "NR-DOORAAA01", Quantity = 1, UpdateTime = DateTime.Now },
-                new DoorCabinetMap { CabinetModel = "NR-BL381GPG1", DoorModel = "NR-DOORAAA01", Quantity = 1, UpdateTime = DateTime.Now },
-                new DoorCabinetMap { CabinetModel = "NR-SV341MPV1", DoorModel = "NR-DOORBBB01", Quantity = 2, UpdateTime = DateTime.Now }
+                new DoorCabinetMap { CabinetModel = "NR-BD41WGVB1", DoorModel1 = "NR-DOORAAA01", DoorModel2 = "NR-DOORBBB01", UpdateTime = DateTime.Now },
+                new DoorCabinetMap { CabinetModel = "NR-BL381GPG1", DoorModel1 = "NR-DOORAAA01", UpdateTime = DateTime.Now },
+                new DoorCabinetMap { CabinetModel = "NR-SV341MPV1", DoorModel1 = "NR-DOORBBB01", UpdateTime = DateTime.Now }
             );
             await db.SaveChangesAsync();
         }

@@ -58,13 +58,11 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<DoorCabinetMap>().HasKey(e => e.Id);
         modelBuilder.Entity<DoorCabinetMap>()
             .Property(e => e.CabinetModel).HasMaxLength(100);
+        // Mỗi model cabinet chỉ có 1 dòng master (10 cột door bên trong)
         modelBuilder.Entity<DoorCabinetMap>()
-            .Property(e => e.DoorModel).HasMaxLength(100);
-        // Cặp (CabinetModel + DoorModel) là duy nhất (1 cabinet map nhiều cánh, mỗi cặp 1 dòng)
-        modelBuilder.Entity<DoorCabinetMap>()
-            .HasIndex(e => new { e.CabinetModel, e.DoorModel })
+            .HasIndex(e => e.CabinetModel)
             .IsUnique()
-            .HasDatabaseName("IX_DoorCabinetMap_Cabinet_Door");
+            .HasDatabaseName("IX_DoorCabinetMap_Cabinet");
 
         // ===== STOCK =====
         modelBuilder.Entity<Stock>().HasKey(e => e.Id);
