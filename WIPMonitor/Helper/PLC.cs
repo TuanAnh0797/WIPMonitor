@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Net.Sockets;
 using System.Text;
@@ -23,12 +24,48 @@ public class PLC : IDisposable
     {
     }
 
+    /// <summary>
+    /// Đọc trọn một response frame MC Protocol 3E (binary) từ stream.
+    /// Frame = 9 byte header + (responseDataLength) byte phần thân, trong đó
+    /// responseDataLength nằm ở byte 7-8 (little-endian) và tính từ byte 9 trở đi.
+    /// Đọc lặp cho tới khi đủ frame để tránh lỗi gói TCP bị chia mảnh.
+    /// Ném IOException nếu PLC đóng kết nối (ReadAsync trả 0).
+    /// </summary>
+    private static async Task<int> ReadFullResponseAsync(NetworkStream stream, byte[] buffer, CancellationToken token)
+    {
+        const int HeaderLen = 9; // tới hết byte 8 (chứa độ dài phần thân ở byte 7-8)
+        int total = 0;
+
+        // 1) Đọc đủ phần header để biết tổng độ dài.
+        while (total < HeaderLen)
+        {
+            int n = await stream.ReadAsync(buffer, total, buffer.Length - total, token);
+            if (n == 0) throw new IOException("PLC đã đóng kết nối (đọc header trả về 0 byte).");
+            total += n;
+        }
+
+        // responseDataLength: số byte tính từ byte 9 (gồm end code 2 byte + data).
+        int responseDataLength = BitConverter.ToUInt16(buffer, 7);
+        int frameLength = HeaderLen + responseDataLength;
+        if (frameLength > buffer.Length) frameLength = buffer.Length; // an toàn, không tràn buffer
+
+        // 2) Đọc tiếp cho đủ frame.
+        while (total < frameLength)
+        {
+            int n = await stream.ReadAsync(buffer, total, buffer.Length - total, token);
+            if (n == 0) throw new IOException("PLC đã đóng kết nối (đọc thân frame trả về 0 byte).");
+            total += n;
+        }
+
+        return total;
+    }
+
     public async Task<bool> ReadBit(NetworkStream stream, int timeOut, PlcDeviceType typeDevice, int device)
     {
         await _lock.WaitAsync();
         try
         {
-            byte[] dataReceiveFromPLC = new byte[100];
+            byte[] dataReceiveFromPLC = new byte[256];
 
             // Build command
             List<byte> cmdSendPLC = new List<byte>();
@@ -44,9 +81,7 @@ public class PLC : IDisposable
             try
             {
                 await stream.WriteAsync(cmdArray, 0, cmdArray.Length, cts.Token);
-                int bytesRead = await stream.ReadAsync(dataReceiveFromPLC, 0, dataReceiveFromPLC.Length, cts.Token);
-
-              
+                await ReadFullResponseAsync(stream, dataReceiveFromPLC, cts.Token);
 
                 if (dataReceiveFromPLC[9] != 0 || dataReceiveFromPLC[10] != 0)
                 {
@@ -72,7 +107,7 @@ public class PLC : IDisposable
         await _lock.WaitAsync();
         try
         {
-            byte[] dataReceiveFromPLC = new byte[100];
+            byte[] dataReceiveFromPLC = new byte[256];
 
             // Build command
             List<byte> cmdReadDataPLC = new List<byte>();
@@ -88,7 +123,7 @@ public class PLC : IDisposable
             try
             {
                 await stream.WriteAsync(cmdArray, 0, cmdArray.Length, cts.Token);
-                int bytesRead = await stream.ReadAsync(dataReceiveFromPLC, 0, dataReceiveFromPLC.Length, cts.Token);
+                await ReadFullResponseAsync(stream, dataReceiveFromPLC, cts.Token);
 
                 if (dataReceiveFromPLC[9] != 0 || dataReceiveFromPLC[10] != 0)
                 {
@@ -122,7 +157,7 @@ public class PLC : IDisposable
         await _lock.WaitAsync();
         try
         {
-            byte[] dataReceiveFromPLC = new byte[100];
+            byte[] dataReceiveFromPLC = new byte[256];
 
             // Build command
             List<byte> cmdSendPLC = new List<byte>();
@@ -139,7 +174,7 @@ public class PLC : IDisposable
             try
             {
                 await stream.WriteAsync(cmdArray, 0, cmdArray.Length, cts.Token);
-                int bytesRead = await stream.ReadAsync(dataReceiveFromPLC, 0, dataReceiveFromPLC.Length, cts.Token);
+                await ReadFullResponseAsync(stream, dataReceiveFromPLC, cts.Token);
 
                 // Validate response
                 if (dataReceiveFromPLC[9] != 0 || dataReceiveFromPLC[10] != 0)
@@ -164,7 +199,7 @@ public class PLC : IDisposable
         await _lock.WaitAsync();
         try
         {
-            byte[] dataReceiveFromPLC = new byte[100];
+            byte[] dataReceiveFromPLC = new byte[256];
 
             // Padding data if needed
             string paddedData = data.PadRight(numberOfDevice * 2, '\0');
@@ -190,7 +225,7 @@ public class PLC : IDisposable
             try
             {
                 await stream.WriteAsync(cmdArray, 0, cmdArray.Length, cts.Token);
-                int bytesRead = await stream.ReadAsync(dataReceiveFromPLC, 0, dataReceiveFromPLC.Length, cts.Token);
+                await ReadFullResponseAsync(stream, dataReceiveFromPLC, cts.Token);
 
                 // Validate response
                 if (dataReceiveFromPLC[9] != 0 || dataReceiveFromPLC[10] != 0)
@@ -215,7 +250,7 @@ public class PLC : IDisposable
         await _lock.WaitAsync();
         try
         {
-            byte[] dataReceiveFromPLC = new byte[100];
+            byte[] dataReceiveFromPLC = new byte[256];
             byte[] dataBytes = BitConverter.GetBytes(data);
 
             // Build command
@@ -238,7 +273,7 @@ public class PLC : IDisposable
             try
             {
                 await stream.WriteAsync(cmdArray, 0, cmdArray.Length, cts.Token);
-                int bytesRead = await stream.ReadAsync(dataReceiveFromPLC, 0, dataReceiveFromPLC.Length, cts.Token);
+                await ReadFullResponseAsync(stream, dataReceiveFromPLC, cts.Token);
 
                 // Validate response
                 if (dataReceiveFromPLC[9] != 0 || dataReceiveFromPLC[10] != 0)
@@ -263,7 +298,7 @@ public class PLC : IDisposable
         await _lock.WaitAsync();
         try
         {
-            byte[] dataReceiveFromPLC = new byte[100];
+            byte[] dataReceiveFromPLC = new byte[256];
             byte[] dataBytes = BitConverter.GetBytes(data);
 
             // Build command
@@ -286,7 +321,7 @@ public class PLC : IDisposable
             try
             {
                 await stream.WriteAsync(cmdArray, 0, cmdArray.Length, cts.Token);
-                int bytesRead = await stream.ReadAsync(dataReceiveFromPLC, 0, dataReceiveFromPLC.Length, cts.Token);
+                await ReadFullResponseAsync(stream, dataReceiveFromPLC, cts.Token);
 
                 // Validate response
                 if (dataReceiveFromPLC[9] != 0 || dataReceiveFromPLC[10] != 0)

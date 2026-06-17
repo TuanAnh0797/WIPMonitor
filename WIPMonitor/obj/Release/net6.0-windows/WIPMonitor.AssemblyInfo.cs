@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("WIPMonitor")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6f52e4b63f507317753b25c901fb7c095a018863")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9de3cf5d72ab2f50837917e77732f5e58db2184d")]
 [assembly: System.Reflection.AssemblyProductAttribute("WIPMonitor")]
 [assembly: System.Reflection.AssemblyTitleAttribute("WIPMonitor")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

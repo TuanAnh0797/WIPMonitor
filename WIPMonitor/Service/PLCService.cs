@@ -136,7 +136,13 @@ public class PLCService
                 var connectTask = tcp.ConnectAsync(IPAddress.Parse(ip), port);
                 var timeout = Task.Delay(IoTimeoutMs, token);
                 if (await Task.WhenAny(connectTask, timeout) != connectTask)
+                {
+                    // Connect quá hạn: quan sát task bị bỏ để không sinh unobserved exception
+                    // (tích tụ qua nhiều ngày chạy 24/7 có thể gây cảnh báo/leak nhẹ).
+                    _ = connectTask.ContinueWith(t => { _ = t.Exception; },
+                        TaskContinuationOptions.OnlyOnFaulted);
                     throw new TimeoutException($"Connect timeout {endpoint}");
+                }
                 await connectTask;
 
                 SetConn(endpoint, true);   // ghi log "khôi phục" nếu trước đó đang mất
@@ -151,55 +157,65 @@ public class PLCService
                     {
                         token.ThrowIfCancellationRequested();
 
-                        // Báo còn sống
-                        await plc.WriteBit(stream, IoTimeoutMs, PLC.PlcDeviceType.M, st.AddressAlive, true);
-
-                        // Kiểm tra trigger của trạm
-                        var trigger = await plc.ReadBit(stream, IoTimeoutMs, PLC.PlcDeviceType.M, st.AddressTrigger);
-                        if (!trigger) continue;
-
-                        if (st.StationType == StationType.Assembly)
+                        try
                         {
-                            // Trạm lắp ráp: vùng Cabi = cabinet (bắt buộc), vùng cánh = cánh (có thể rỗng).
-                            // Reg = 0 -> không đọc vùng đó.
-                            string cabinetSerial = "";
-                            if (st.TotalRegisterData > 0)
-                                cabinetSerial = ((string)await plc.ReadData(stream, IoTimeoutMs, PLC.PlcDeviceType.D,
-                                    st.AddressData, st.TotalRegisterData, PLC.DataType.ASCII))?.Trim() ?? "";
+                            // Báo còn sống
+                            await plc.WriteBit(stream, IoTimeoutMs, PLC.PlcDeviceType.M, st.AddressAlive, true);
 
-                            string doorSerial = "";
-                            if (st.TotalRegisterDoor > 0)
-                                doorSerial = ((string)await plc.ReadData(stream, IoTimeoutMs, PLC.PlcDeviceType.D,
-                                    st.AddressDataDoor, st.TotalRegisterDoor, PLC.DataType.ASCII))?.Trim() ?? "";
+                            // Kiểm tra trigger của trạm
+                            var trigger = await plc.ReadBit(stream, IoTimeoutMs, PLC.PlcDeviceType.M, st.AddressTrigger);
+                            if (!trigger) continue;
 
-                            if (!string.IsNullOrEmpty(cabinetSerial))
-                                await _stockService.HandleAssemblyAsync(st.LineId, doorSerial, cabinetSerial);
-                        }
-                        else if (st.StationType == StationType.Door)
-                        {
-                            // Trạm vệ sinh cánh: dùng cặp Data cánh / Reg cánh. Reg = 0 -> không đọc.
-                            if (st.TotalRegisterDoor > 0)
+                            if (st.StationType == StationType.Assembly)
                             {
-                                var serial = ((string)await plc.ReadData(stream, IoTimeoutMs, PLC.PlcDeviceType.D,
-                                    st.AddressDataDoor, st.TotalRegisterDoor, PLC.DataType.ASCII))?.Trim() ?? "";
-                                if (!string.IsNullOrEmpty(serial))
-                                    await _stockService.HandleScanAsync(st.StationType, st.LineId, serial);
-                            }
-                        }
-                        else
-                        {
-                            // Trạm vệ sinh cabinet: dùng cặp Data Cabi / Reg Cabi. Reg = 0 -> không đọc.
-                            if (st.TotalRegisterData > 0)
-                            {
-                                var serial = ((string)await plc.ReadData(stream, IoTimeoutMs, PLC.PlcDeviceType.D,
-                                    st.AddressData, st.TotalRegisterData, PLC.DataType.ASCII))?.Trim() ?? "";
-                                if (!string.IsNullOrEmpty(serial))
-                                    await _stockService.HandleScanAsync(st.StationType, st.LineId, serial);
-                            }
-                        }
+                                // Trạm lắp ráp: vùng Cabi = cabinet (bắt buộc), vùng cánh = cánh (có thể rỗng).
+                                // Reg = 0 -> không đọc vùng đó.
+                                string cabinetSerial = "";
+                                if (st.TotalRegisterData > 0)
+                                    cabinetSerial = ((string)await plc.ReadData(stream, IoTimeoutMs, PLC.PlcDeviceType.D,
+                                        st.AddressData, st.TotalRegisterData, PLC.DataType.ASCII))?.Trim() ?? "";
 
-                        // Hạ trigger
-                        await plc.WriteBit(stream, IoTimeoutMs, PLC.PlcDeviceType.M, st.AddressTrigger, false);
+                                string doorSerial = "";
+                                if (st.TotalRegisterDoor > 0)
+                                    doorSerial = ((string)await plc.ReadData(stream, IoTimeoutMs, PLC.PlcDeviceType.D,
+                                        st.AddressDataDoor, st.TotalRegisterDoor, PLC.DataType.ASCII))?.Trim() ?? "";
+
+                                if (!string.IsNullOrEmpty(cabinetSerial))
+                                    await _stockService.HandleAssemblyAsync(st.LineId, doorSerial, cabinetSerial);
+                            }
+                            else if (st.StationType == StationType.Door)
+                            {
+                                // Trạm vệ sinh cánh: dùng cặp Data cánh / Reg cánh. Reg = 0 -> không đọc.
+                                if (st.TotalRegisterDoor > 0)
+                                {
+                                    var serial = ((string)await plc.ReadData(stream, IoTimeoutMs, PLC.PlcDeviceType.D,
+                                        st.AddressDataDoor, st.TotalRegisterDoor, PLC.DataType.ASCII))?.Trim() ?? "";
+                                    if (!string.IsNullOrEmpty(serial))
+                                        await _stockService.HandleScanAsync(st.StationType, st.LineId, serial);
+                                }
+                            }
+                            else
+                            {
+                                // Trạm vệ sinh cabinet: dùng cặp Data Cabi / Reg Cabi. Reg = 0 -> không đọc.
+                                if (st.TotalRegisterData > 0)
+                                {
+                                    var serial = ((string)await plc.ReadData(stream, IoTimeoutMs, PLC.PlcDeviceType.D,
+                                        st.AddressData, st.TotalRegisterData, PLC.DataType.ASCII))?.Trim() ?? "";
+                                    if (!string.IsNullOrEmpty(serial))
+                                        await _stockService.HandleScanAsync(st.StationType, st.LineId, serial);
+                                }
+                            }
+
+                            // Hạ trigger
+                            await plc.WriteBit(stream, IoTimeoutMs, PLC.PlcDeviceType.M, st.AddressTrigger, false);
+                        }
+                        catch (InvalidOperationException ioEx)
+                        {
+                            // Lỗi NGHIỆP VỤ/CẤU HÌNH của riêng trạm này (vd PLC trả error code do
+                            // địa chỉ thanh ghi sai). KHÔNG ngắt kết nối -> bỏ qua trạm này, đi tiếp
+                            // các trạm khác. Có rate-limit để không spam log.
+                            LogStationError(endpoint, st, ioEx.Message);
+                        }
                     }
 
                     await Task.Delay(300, token);
@@ -250,6 +266,25 @@ public class PLCService
 
     private static readonly object _logLock = new();
 
+    // Rate-limit log lỗi trạm: lưu thời điểm + nội dung lỗi gần nhất theo station id,
+    // chỉ ghi lại nếu nội dung đổi hoặc đã quá 60s, tránh spam khi 1 trạm lỗi liên tục.
+    private readonly ConcurrentDictionary<int, (string msg, DateTime at)> _stationErrLog = new();
+
+    /// <summary>
+    /// Ghi log lỗi nghiệp vụ/cấu hình của 1 trạm (không phải lỗi kết nối).
+    /// Có chống spam: cùng một lỗi chỉ ghi lại tối đa mỗi 60 giây.
+    /// </summary>
+    private void LogStationError(string endpoint, StationSetting st, string message)
+    {
+        var now = DateTime.Now;
+        if (_stationErrLog.TryGetValue(st.Id, out var last)
+            && last.msg == message && (now - last.at).TotalSeconds < 60)
+            return; // cùng lỗi, chưa đủ 60s -> bỏ qua để không spam
+
+        _stationErrLog[st.Id] = (message, now);
+        Log($"[{endpoint}] Trạm '{st.Name}' (Id {st.Id}) lỗi đọc/ghi -> bỏ qua trạm này, vẫn giữ kết nối. Chi tiết: {message}");
+    }
+
     /// <summary>
     /// Ghi log ra file plc_connection.log cạnh file thực thi.
     /// </summary>
@@ -260,8 +295,29 @@ public class PLCService
             lock (_logLock)
             {
                 var path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "plc_connection.log");
+                RotateIfTooBig(path);
                 using var w = new StreamWriter(path, true, Encoding.UTF8);
                 w.WriteLine($"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}");
+            }
+        }
+        catch { }
+    }
+
+    /// <summary>
+    /// Xoay vòng log đơn giản: nếu file vượt ~5MB thì đổi tên thành ".old" (giữ 1 đời),
+    /// tránh file log phình vô hạn khi chạy 24/7 nhiều tháng.
+    /// </summary>
+    private static void RotateIfTooBig(string path)
+    {
+        try
+        {
+            const long maxBytes = 5 * 1024 * 1024;
+            var fi = new FileInfo(path);
+            if (fi.Exists && fi.Length > maxBytes)
+            {
+                var old = path + ".old";
+                if (File.Exists(old)) File.Delete(old);
+                File.Move(path, old);
             }
         }
         catch { }

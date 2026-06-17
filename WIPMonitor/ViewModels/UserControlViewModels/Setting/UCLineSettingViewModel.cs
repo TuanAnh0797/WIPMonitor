@@ -24,6 +24,9 @@ public partial class UCLineSettingViewModel : ObservableObject
     [ObservableProperty] private double maxFontSize = 48;
     [ObservableProperty] private double timeFontSize = 9;
     [ObservableProperty] private int cabinetPageDefault = 10;
+    [ObservableProperty] private int serialRatio = 7;
+    [ObservableProperty] private int modelRatio = 3;
+    [ObservableProperty] private int modelPageSize = 5;
     public int[] CabinetLimitOptions { get; } = new[] { 10, 20, 50, 100, 500 };
 
     public UCLineSettingViewModel(IServiceProvider provider, PLCService plc, AppEvents events)
@@ -52,6 +55,15 @@ public partial class UCLineSettingViewModel : ObservableObject
 
         var cp = db.AppSettings.AsNoTracking().FirstOrDefault(x => x.Key == "CabinetPageDefault");
         if (cp != null && int.TryParse(cp.Value, out var cpv) && cpv > 0) CabinetPageDefault = cpv;
+
+        var sr = db.AppSettings.AsNoTracking().FirstOrDefault(x => x.Key == "SerialRatio");
+        if (sr != null && int.TryParse(sr.Value, out var srv) && srv > 0) SerialRatio = srv;
+
+        var mr = db.AppSettings.AsNoTracking().FirstOrDefault(x => x.Key == "ModelRatio");
+        if (mr != null && int.TryParse(mr.Value, out var mrv) && mrv > 0) ModelRatio = mrv;
+
+        var mp = db.AppSettings.AsNoTracking().FirstOrDefault(x => x.Key == "ModelPageSize");
+        if (mp != null && int.TryParse(mp.Value, out var mpv) && mpv > 0) ModelPageSize = mpv;
     }
 
     [RelayCommand]
@@ -173,6 +185,26 @@ public partial class UCLineSettingViewModel : ObservableObject
             db.AppSettings.Add(new Models.Database.AppSetting { Key = "CabinetPageDefault", Value = CabinetPageDefault.ToString() });
         else
             pageDefaultSetting.Value = CabinetPageDefault.ToString();
+
+        // Tỉ lệ chiều cao serial : model
+        var serialRatioSetting = db.AppSettings.FirstOrDefault(x => x.Key == "SerialRatio");
+        if (serialRatioSetting == null)
+            db.AppSettings.Add(new Models.Database.AppSetting { Key = "SerialRatio", Value = SerialRatio.ToString() });
+        else
+            serialRatioSetting.Value = SerialRatio.ToString();
+
+        var modelRatioSetting = db.AppSettings.FirstOrDefault(x => x.Key == "ModelRatio");
+        if (modelRatioSetting == null)
+            db.AppSettings.Add(new Models.Database.AppSetting { Key = "ModelRatio", Value = ModelRatio.ToString() });
+        else
+            modelRatioSetting.Value = ModelRatio.ToString();
+
+        // Số model mỗi trang ở phần Tổng theo Model
+        var modelPageSetting = db.AppSettings.FirstOrDefault(x => x.Key == "ModelPageSize");
+        if (modelPageSetting == null)
+            db.AppSettings.Add(new Models.Database.AppSetting { Key = "ModelPageSize", Value = ModelPageSize.ToString() });
+        else
+            modelPageSetting.Value = ModelPageSize.ToString();
 
         db.SaveChanges();
 

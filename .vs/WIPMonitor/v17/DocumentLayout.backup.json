@@ -37,8 +37,7 @@
               "ToolTip": "D:\\TuanAnh\\WIPMonitor\\WIPMonitor\\WIPMonitor.csproj",
               "RelativeToolTip": "WIPMonitor\\WIPMonitor.csproj",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
-              "WhenOpened": "2026-06-08T17:25:44.835Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-06-08T17:25:44.835Z"
             },
             {
               "$type": "Document",
@@ -46,9 +45,9 @@
               "Title": "App.xaml.cs",
               "DocumentMoniker": "D:\\TuanAnh\\WIPMonitor\\WIPMonitor\\App.xaml.cs",
               "RelativeDocumentMoniker": "WIPMonitor\\App.xaml.cs",
-              "ToolTip": "D:\\TuanAnh\\WIPMonitor\\WIPMonitor\\App.xaml.cs*",
-              "RelativeToolTip": "WIPMonitor\\App.xaml.cs*",
-              "ViewState": "AgIAAFMAAAAAAAAAAAAmwGMAAAAtAAAAAAAAAA==",
+              "ToolTip": "D:\\TuanAnh\\WIPMonitor\\WIPMonitor\\App.xaml.cs",
+              "RelativeToolTip": "WIPMonitor\\App.xaml.cs",
+              "ViewState": "AgIAAFYAAAAAAAAAAAAmwGMAAAAhAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-06-08T17:19:32.6Z",
               "EditorCaption": ""
@@ -62,8 +61,7 @@
               "ToolTip": "D:\\TuanAnh\\WIPMonitor\\WIPMonitor\\App.xaml",
               "RelativeToolTip": "WIPMonitor\\App.xaml",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
-              "WhenOpened": "2026-06-08T17:19:28.362Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-06-08T17:19:28.362Z"
             },
             {
               "$type": "Document",
@@ -75,8 +73,7 @@
               "RelativeToolTip": "WIPMonitor\\Service\\PLCService.cs",
               "ViewState": "AgIAAJIAAAAAAAAAAAAwwMQAAABHAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-06-08T17:14:01.998Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-06-08T17:14:01.998Z"
             }
           ]
         }

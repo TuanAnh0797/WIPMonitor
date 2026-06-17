@@ -255,6 +255,18 @@ public class StockService
             lock (_logLock)
             {
                 var path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "assembly.log");
+                try
+                {
+                    const long maxBytes = 5 * 1024 * 1024;
+                    var fi = new FileInfo(path);
+                    if (fi.Exists && fi.Length > maxBytes)
+                    {
+                        var old = path + ".old";
+                        if (File.Exists(old)) File.Delete(old);
+                        File.Move(path, old);
+                    }
+                }
+                catch { }
                 using var w = new StreamWriter(path, true, Encoding.UTF8);
                 w.WriteLine($"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}");
             }

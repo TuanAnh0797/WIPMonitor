@@ -79,50 +79,73 @@
             </DockPanel>
         </materialDesign:Card>
 
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <ItemsControl ItemsSource="{Binding VisibleLines}" Margin="6">
+        <ItemsControl Grid.Row="1" ItemsSource="{Binding VisibleLines}" Margin="6">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <materialDesign:Card Margin="6" Padding="0">
-                            <StackPanel>
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
                                 <!-- HEADER tách biệt: dải nền xanh Panasonic -->
-                                <Border Background="#0033A0" CornerRadius="4,4,0,0" Padding="12,8">
+                                <Border Grid.Row="0" Background="#0033A0" CornerRadius="4,4,0,0" Padding="12,8">
                                     <TextBlock Text="{Binding LineName}" FontSize="17" FontWeight="Bold" Foreground="White"/>
                                 </Border>
 
                                 <!-- NỘI DUNG -->
-                                <Grid Margin="12,10,12,12">
+                                <Grid Grid.Row="1" Margin="12,10,12,12">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
 
                                     <!-- ===== CÁNH ===== -->
-                                    <StackPanel Grid.Column="0" Margin="0,0,6,0">
-                                        <DockPanel Margin="0,0,0,6">
+                                    <Grid Grid.Column="0" Margin="0,0,6,0">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="{Binding DataContext.SerialRowHeight, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="{Binding DataContext.ModelRowHeight, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                        </Grid.RowDefinitions>
+
+                                        <DockPanel Grid.Row="0" Margin="0,0,0,6">
                                             <TextBlock Text="{DynamicResource Door}" Foreground="Gray" VerticalAlignment="Bottom"/>
                                             <TextBlock DockPanel.Dock="Right" Text="{Binding DoorTotal}" FontSize="22" FontWeight="Bold" HorizontalAlignment="Right" Foreground="#0033A0"/>
                                         </DockPanel>
-                                        <Border BorderBrush="#C7D6EF" BorderThickness="1" CornerRadius="4">
-                                            <StackPanel>
-                                                <ItemsControl ItemsSource="{Binding DoorUnits}">
-                                                    <ItemsControl.ItemTemplate>
-                                                        <DataTemplate>
-                                                            <Border Background="#EEF2FB" CornerRadius="3" Margin="3,3,3,0" Padding="6,3">
-                                                                <StackPanel>
-                                                                    <TextBlock Text="{Binding Serial}" FontWeight="Bold" Foreground="#0033A0"
-                                                                               FontSize="{Binding DataContext.CabinetListFontSize, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
-                                                                    <TextBlock Text="{Binding TimeDisplay}" Foreground="Gray"
-                                                                               FontSize="{Binding DataContext.TimeFontSize, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
-                                                                </StackPanel>
-                                                            </Border>
-                                                        </DataTemplate>
-                                                    </ItemsControl.ItemTemplate>
-                                                </ItemsControl>
-                                                <DockPanel Margin="3,4" LastChildFill="False">
+
+                                        <!-- Khung danh sách serial (cao theo tỉ lệ) -->
+                                        <Border Grid.Row="1" BorderBrush="#C7D6EF" BorderThickness="1" CornerRadius="4">
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="*"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+                                                <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                                    <ItemsControl ItemsSource="{Binding DoorUnits}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Border Background="#EEF2FB" CornerRadius="3" Margin="3,3,3,0" Padding="6,3">
+                                                                    <DockPanel>
+                                                                        <TextBlock DockPanel.Dock="Left" Text="{Binding Stt, StringFormat='{}{0}.'}" FontWeight="Bold" Foreground="Black"
+                                                                                   VerticalAlignment="Center" MinWidth="28" Margin="0,0,6,0"
+                                                                                   FontSize="{Binding DataContext.CabinetListFontSize, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                                                        <StackPanel>
+                                                                            <TextBlock Text="{Binding Serial}" FontWeight="Bold" Foreground="Black"
+                                                                                       FontSize="{Binding DataContext.CabinetListFontSize, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                                                            <TextBlock Text="{Binding TimeDisplay}" Foreground="Black"
+                                                                                       FontSize="{Binding DataContext.TimeFontSize, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                                                        </StackPanel>
+                                                                    </DockPanel>
+                                                                </Border>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </ScrollViewer>
+                                                <DockPanel Grid.Row="1" Margin="3,4" LastChildFill="False">
                                                     <Button DockPanel.Dock="Left" Style="{StaticResource MaterialDesignIconButton}" Height="26" Width="26"
                                                             Command="{Binding PrevDoorPageCommand}">
                                                         <materialDesign:PackIcon Kind="ChevronLeft"/>
@@ -133,57 +156,99 @@
                                                     </Button>
                                                     <TextBlock Text="{Binding DoorPageInfo}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11" Foreground="Gray"/>
                                                 </DockPanel>
-                                            </StackPanel>
+                                            </Grid>
                                         </Border>
-                                        <TextBlock Text="{DynamicResource ByModel}" Foreground="Gray" FontSize="10.5" Margin="0,8,0,3"/>
-                                        <ItemsControl ItemsSource="{Binding DoorItems}">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate>
-                                                    <Button HorizontalContentAlignment="Stretch" Padding="8,3" Margin="0,0,0,3"
-                                                            Style="{StaticResource MaterialDesignFlatButton}" Background="#E1E9F8"
-                                                            Command="{Binding DataContext.ShowDetailCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
-                                                        <Button.CommandParameter>
-                                                            <MultiBinding Converter="{StaticResource JoinPipe}">
-                                                                <Binding Path="DataContext.LineId" RelativeSource="{RelativeSource AncestorType=materialDesign:Card}"/>
-                                                                <Binding Source="0"/>
-                                                                <Binding Path="Model"/>
-                                                            </MultiBinding>
-                                                        </Button.CommandParameter>
-                                                        <DockPanel>
-                                                            <TextBlock Text="{Binding Model}" Foreground="#333"
-                                                                       FontSize="{Binding DataContext.CabinetListFontSize, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
-                                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Quantity}" FontWeight="Bold" HorizontalAlignment="Right"
-                                                                       FontSize="{Binding DataContext.CabinetListFontSize, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
-                                                        </DockPanel>
-                                                    </Button>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </StackPanel>
 
-                                    <!-- ===== CABINET ===== -->
-                                    <StackPanel Grid.Column="1" Margin="6,0,0,0">
-                                        <DockPanel Margin="0,0,0,6">
-                                            <TextBlock Text="{DynamicResource Cabinet}" Foreground="Gray" VerticalAlignment="Bottom"/>
-                                            <TextBlock DockPanel.Dock="Right" Text="{Binding CabinetTotal}" FontSize="22" FontWeight="Bold" HorizontalAlignment="Right" Foreground="#0F6E56"/>
-                                        </DockPanel>
-                                        <Border BorderBrush="#C0DFD3" BorderThickness="1" CornerRadius="4">
-                                            <StackPanel>
-                                                <ItemsControl ItemsSource="{Binding CabinetUnits}">
+                                        <TextBlock Grid.Row="2" Text="{DynamicResource ByModel}" Foreground="Gray" FontSize="10.5" Margin="0,8,0,3"/>
+
+                                        <!-- Khung tổng theo model (cao theo tỉ lệ, có phân trang) -->
+                                        <Grid Grid.Row="3">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="*"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                                <ItemsControl ItemsSource="{Binding DoorItems}">
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate>
-                                                            <Border Background="#E6F5EF" CornerRadius="3" Margin="3,3,3,0" Padding="6,3">
-                                                                <StackPanel>
-                                                                    <TextBlock Text="{Binding Serial}" FontWeight="Bold" Foreground="#0F6E56"
+                                                            <Button HorizontalContentAlignment="Stretch" Padding="8,3" Margin="0,0,0,3"
+                                                                    Style="{StaticResource MaterialDesignFlatButton}" Background="#E1E9F8"
+                                                                    Command="{Binding DataContext.ShowDetailCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                                                <Button.CommandParameter>
+                                                                    <MultiBinding Converter="{StaticResource JoinPipe}">
+                                                                        <Binding Path="DataContext.LineId" RelativeSource="{RelativeSource AncestorType=materialDesign:Card}"/>
+                                                                        <Binding Source="0"/>
+                                                                        <Binding Path="Model"/>
+                                                                    </MultiBinding>
+                                                                </Button.CommandParameter>
+                                                                <DockPanel>
+                                                                    <TextBlock Text="{Binding Model}" Foreground="#333"
                                                                                FontSize="{Binding DataContext.CabinetListFontSize, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
-                                                                    <TextBlock Text="{Binding TimeDisplay}" Foreground="Gray"
-                                                                               FontSize="{Binding DataContext.TimeFontSize, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
-                                                                </StackPanel>
-                                                            </Border>
+                                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Quantity}" FontWeight="Bold" HorizontalAlignment="Right"
+                                                                               FontSize="{Binding DataContext.CabinetListFontSize, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                                                </DockPanel>
+                                                            </Button>
                                                         </DataTemplate>
                                                     </ItemsControl.ItemTemplate>
                                                 </ItemsControl>
-                                                <DockPanel Margin="3,4" LastChildFill="False">
+                                            </ScrollViewer>
+                                            <DockPanel Grid.Row="1" Margin="3,2" LastChildFill="False">
+                                                <Button DockPanel.Dock="Left" Style="{StaticResource MaterialDesignIconButton}" Height="24" Width="24"
+                                                        Command="{Binding PrevDoorModelPageCommand}">
+                                                    <materialDesign:PackIcon Kind="ChevronLeft"/>
+                                                </Button>
+                                                <Button DockPanel.Dock="Right" Style="{StaticResource MaterialDesignIconButton}" Height="24" Width="24"
+                                                        Command="{Binding NextDoorModelPageCommand}">
+                                                    <materialDesign:PackIcon Kind="ChevronRight"/>
+                                                </Button>
+                                                <TextBlock Text="{Binding DoorModelPageInfo}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11" Foreground="Gray"/>
+                                            </DockPanel>
+                                        </Grid>
+                                    </Grid>
+
+                                    <!-- ===== CABINET ===== -->
+                                    <Grid Grid.Column="1" Margin="6,0,0,0">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="{Binding DataContext.SerialRowHeight, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="{Binding DataContext.ModelRowHeight, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                        </Grid.RowDefinitions>
+
+                                        <DockPanel Grid.Row="0" Margin="0,0,0,6">
+                                            <TextBlock Text="{DynamicResource Cabinet}" Foreground="Gray" VerticalAlignment="Bottom"/>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding CabinetTotal}" FontSize="22" FontWeight="Bold" HorizontalAlignment="Right" Foreground="#0F6E56"/>
+                                        </DockPanel>
+
+                                        <!-- Khung danh sách serial (cao theo tỉ lệ) -->
+                                        <Border Grid.Row="1" BorderBrush="#C0DFD3" BorderThickness="1" CornerRadius="4">
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="*"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+                                                <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                                    <ItemsControl ItemsSource="{Binding CabinetUnits}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Border Background="#E6F5EF" CornerRadius="3" Margin="3,3,3,0" Padding="6,3">
+                                                                    <DockPanel>
+                                                                        <TextBlock DockPanel.Dock="Left" Text="{Binding Stt, StringFormat='{}{0}.'}" FontWeight="Bold" Foreground="Black"
+                                                                                   VerticalAlignment="Center" MinWidth="28" Margin="0,0,6,0"
+                                                                                   FontSize="{Binding DataContext.CabinetListFontSize, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                                                        <StackPanel>
+                                                                            <TextBlock Text="{Binding Serial}" FontWeight="Bold" Foreground="Black"
+                                                                                       FontSize="{Binding DataContext.CabinetListFontSize, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                                                            <TextBlock Text="{Binding TimeDisplay}" Foreground="Black"
+                                                                                       FontSize="{Binding DataContext.TimeFontSize, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                                                        </StackPanel>
+                                                                    </DockPanel>
+                                                                </Border>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </ScrollViewer>
+                                                <DockPanel Grid.Row="1" Margin="3,4" LastChildFill="False">
                                                     <Button DockPanel.Dock="Left" Style="{StaticResource MaterialDesignIconButton}" Height="26" Width="26"
                                                             Command="{Binding PrevCabinetPageCommand}">
                                                         <materialDesign:PackIcon Kind="ChevronLeft"/>
@@ -194,40 +259,61 @@
                                                     </Button>
                                                     <TextBlock Text="{Binding CabinetPageInfo}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11" Foreground="Gray"/>
                                                 </DockPanel>
-                                            </StackPanel>
+                                            </Grid>
                                         </Border>
-                                        <TextBlock Text="{DynamicResource ByModel}" Foreground="Gray" FontSize="10.5" Margin="0,8,0,3"/>
-                                        <ItemsControl ItemsSource="{Binding CabinetItems}">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate>
-                                                    <Button HorizontalContentAlignment="Stretch" Padding="8,3" Margin="0,0,0,3"
-                                                            Style="{StaticResource MaterialDesignFlatButton}" Background="#DCEFE7"
-                                                            Command="{Binding DataContext.ShowDetailCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
-                                                        <Button.CommandParameter>
-                                                            <MultiBinding Converter="{StaticResource JoinPipe}">
-                                                                <Binding Path="DataContext.LineId" RelativeSource="{RelativeSource AncestorType=materialDesign:Card}"/>
-                                                                <Binding Source="1"/>
-                                                                <Binding Path="Model"/>
-                                                            </MultiBinding>
-                                                        </Button.CommandParameter>
-                                                        <DockPanel>
-                                                            <TextBlock Text="{Binding Model}" Foreground="#333"
-                                                                       FontSize="{Binding DataContext.CabinetListFontSize, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
-                                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Quantity}" FontWeight="Bold" HorizontalAlignment="Right"
-                                                                       FontSize="{Binding DataContext.CabinetListFontSize, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
-                                                        </DockPanel>
-                                                    </Button>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </StackPanel>
+
+                                        <TextBlock Grid.Row="2" Text="{DynamicResource ByModel}" Foreground="Gray" FontSize="10.5" Margin="0,8,0,3"/>
+
+                                        <!-- Khung tổng theo model (cao theo tỉ lệ, có phân trang) -->
+                                        <Grid Grid.Row="3">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="*"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                                <ItemsControl ItemsSource="{Binding CabinetItems}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Button HorizontalContentAlignment="Stretch" Padding="8,3" Margin="0,0,0,3"
+                                                                    Style="{StaticResource MaterialDesignFlatButton}" Background="#DCEFE7"
+                                                                    Command="{Binding DataContext.ShowDetailCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                                                <Button.CommandParameter>
+                                                                    <MultiBinding Converter="{StaticResource JoinPipe}">
+                                                                        <Binding Path="DataContext.LineId" RelativeSource="{RelativeSource AncestorType=materialDesign:Card}"/>
+                                                                        <Binding Source="1"/>
+                                                                        <Binding Path="Model"/>
+                                                                    </MultiBinding>
+                                                                </Button.CommandParameter>
+                                                                <DockPanel>
+                                                                    <TextBlock Text="{Binding Model}" Foreground="#333"
+                                                                               FontSize="{Binding DataContext.CabinetListFontSize, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Quantity}" FontWeight="Bold" HorizontalAlignment="Right"
+                                                                               FontSize="{Binding DataContext.CabinetListFontSize, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                                                </DockPanel>
+                                                            </Button>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </ScrollViewer>
+                                            <DockPanel Grid.Row="1" Margin="3,2" LastChildFill="False">
+                                                <Button DockPanel.Dock="Left" Style="{StaticResource MaterialDesignIconButton}" Height="24" Width="24"
+                                                        Command="{Binding PrevCabinetModelPageCommand}">
+                                                    <materialDesign:PackIcon Kind="ChevronLeft"/>
+                                                </Button>
+                                                <Button DockPanel.Dock="Right" Style="{StaticResource MaterialDesignIconButton}" Height="24" Width="24"
+                                                        Command="{Binding NextCabinetModelPageCommand}">
+                                                    <materialDesign:PackIcon Kind="ChevronRight"/>
+                                                </Button>
+                                                <TextBlock Text="{Binding CabinetModelPageInfo}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11" Foreground="Gray"/>
+                                            </DockPanel>
+                                        </Grid>
+                                    </Grid>
                                 </Grid>
-                            </StackPanel>
+                            </Grid>
                         </materialDesign:Card>
                     </DataTemplate>
-                </ItemsControl.ItemTemplate>
+            </ItemsControl.ItemTemplate>
             </ItemsControl>
-        </ScrollViewer>
 
         <!-- Drill-down overlay -->
         <Grid Grid.RowSpan="2" Background="#88000000" Visibility="{Binding IsDetailOpen, Converter={StaticResource BoolToVis}}">

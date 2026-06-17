@@ -87,7 +87,10 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<AppSetting>().HasData(
             new AppSetting { Key = "MaxFontSize", Value = "48" },
             new AppSetting { Key = "TimeFontSize", Value = "9" },
-            new AppSetting { Key = "CabinetPageDefault", Value = "10" }
+            new AppSetting { Key = "CabinetPageDefault", Value = "10" },
+            new AppSetting { Key = "SerialRatio", Value = "7" },
+            new AppSetting { Key = "ModelRatio", Value = "3" },
+            new AppSetting { Key = "ModelPageSize", Value = "5" }
         );
 
         // ===== SEED USER ADMIN MẶC ĐỊNH: PE / 1 =====

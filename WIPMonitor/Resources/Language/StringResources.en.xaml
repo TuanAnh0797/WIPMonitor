@@ -70,7 +70,10 @@
     <sys:String x:Key="Total">Total</sys:String>
     <sys:String x:Key="ByModel">By model:</sys:String>
     <sys:String x:Key="CabinetShow">Cabinets/page:</sys:String>
-    <sys:String x:Key="MaxFontSize">Max font size</sys:String>
+    <sys:String x:Key="MaxFontSize">Door/Cabinet font size</sys:String>
+    <sys:String x:Key="SerialRatio">Serial ratio</sys:String>
+    <sys:String x:Key="ModelRatio">Model ratio</sys:String>
+    <sys:String x:Key="ModelPageSize">Models/page</sys:String>
     <sys:String x:Key="Action">Action</sys:String>
     <sys:String x:Key="TabDoorMap">Door-Cabinet map</sys:String>
     <sys:String x:Key="CabinetModel">Cabinet model</sys:String>

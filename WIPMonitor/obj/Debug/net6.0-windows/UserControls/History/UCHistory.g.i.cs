@@ -55,7 +55,7 @@ namespace WIPMonitor.UserControls.History {
                 return;
             }
             _contentLoaded = true;
-            System.Uri resourceLocater = new System.Uri("/WIPMonitor;V1.0.0.0;component/usercontrols/history/uchistory.xaml", System.UriKind.Relative);
+            System.Uri resourceLocater = new System.Uri("/WIPMonitor;component/usercontrols/history/uchistory.xaml", System.UriKind.Relative);
             
             #line 1 "..\..\..\..\..\UserControls\History\UCHistory.xaml"
             System.Windows.Application.LoadComponent(this, resourceLocater);

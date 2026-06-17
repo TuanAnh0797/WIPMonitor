@@ -45,13 +45,34 @@ public partial class UCHomeViewModel : ObservableObject
     // Trần chiều cao cho Viewbox cụm Cánh (chặn không cho phóng quá to khi ít line)
     public double DoorViewboxMaxHeight => MaxFontSize * 9;
 
-    partial void OnMaxFontSizeChanged(double value) => OnPropertyChanged(nameof(DoorViewboxMaxHeight));
+    partial void OnMaxFontSizeChanged(double value)
+    {
+        OnPropertyChanged(nameof(DoorViewboxMaxHeight));
+        // Cỡ chữ Cánh/Cabinet phụ thuộc trực tiếp MaxFontSize -> cập nhật lại ngay.
+        CabinetListFontSize = value > 0 ? value : 12;
+    }
 
     // Font danh sách tủ cabinet, scale theo số line đang hiển thị (bậc)
     [ObservableProperty] private double cabinetListFontSize = 12;
 
     // Cỡ chữ thời gian insert dưới mỗi serial (cài đặt được)
     [ObservableProperty] private double timeFontSize = 9;
+
+    // ===== Tỉ lệ chia chiều cao: danh sách serial : tổng theo model =====
+    // Vùng nội dung tự co theo cửa sổ; 2 phần chia theo tỉ lệ này (GridLength dạng "*").
+    [ObservableProperty] private int serialRatio = 7;
+    [ObservableProperty] private int modelRatio = 3;
+
+    public GridLength SerialRowHeight => new GridLength(SerialRatio <= 0 ? 1 : SerialRatio, GridUnitType.Star);
+    public GridLength ModelRowHeight => new GridLength(ModelRatio <= 0 ? 1 : ModelRatio, GridUnitType.Star);
+
+    partial void OnSerialRatioChanged(int value) => OnPropertyChanged(nameof(SerialRowHeight));
+    partial void OnModelRatioChanged(int value) => OnPropertyChanged(nameof(ModelRowHeight));
+
+    // Số model hiển thị mỗi trang ở phần "Tổng theo Model"
+    [ObservableProperty] private int modelPageSize = 5;
+
+    partial void OnModelPageSizeChanged(int value) => RefreshVisible();
 
     public UCHomeViewModel(IServiceProvider provider, StockService stockService, AppEvents events, PLCService plc)
     {
@@ -101,6 +122,15 @@ public partial class UCHomeViewModel : ObservableObject
 
         var cp = db.AppSettings.AsNoTracking().FirstOrDefault(x => x.Key == "CabinetPageDefault");
         if (cp != null && int.TryParse(cp.Value, out var cpv) && cpv > 0) CabinetDisplayLimit = cpv;
+
+        var sr = db.AppSettings.AsNoTracking().FirstOrDefault(x => x.Key == "SerialRatio");
+        if (sr != null && int.TryParse(sr.Value, out var srv) && srv > 0) SerialRatio = srv;
+
+        var mr = db.AppSettings.AsNoTracking().FirstOrDefault(x => x.Key == "ModelRatio");
+        if (mr != null && int.TryParse(mr.Value, out var mrv) && mrv > 0) ModelRatio = mrv;
+
+        var mp = db.AppSettings.AsNoTracking().FirstOrDefault(x => x.Key == "ModelPageSize");
+        if (mp != null && int.TryParse(mp.Value, out var mpv) && mpv > 0) ModelPageSize = mpv;
     }
 
     private void OnConfigChanged()
@@ -154,14 +184,9 @@ public partial class UCHomeViewModel : ObservableObject
         using var scope = _provider.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-        // Font danh sách tủ cabinet theo số line đang hiển thị (bậc), chặn theo MaxFontSize.
-        int visibleCount = LineToggles.Count(x => x.IsVisible);
-        double baseFont = visibleCount <= 1 ? 22
-                        : visibleCount == 2 ? 17
-                        : visibleCount == 3 ? 13
-                        : visibleCount == 4 ? 11
-                        : 10;
-        CabinetListFontSize = Math.Min(baseFont, MaxFontSize);
+        // Cỡ chữ Cánh/Cabinet lấy thẳng từ cài đặt "Cỡ chữ" (MaxFontSize), không co theo số line.
+        // Người dùng nhập bao nhiêu hiển thị bấy nhiêu; nếu nhiều quá thì khung danh sách tự cuộn.
+        CabinetListFontSize = MaxFontSize > 0 ? MaxFontSize : 12;
 
         foreach (var t in LineToggles.Where(x => x.IsVisible))
         {
@@ -175,24 +200,29 @@ public partial class UCHomeViewModel : ObservableObject
             var cabinets = ready.Where(s => s.ProductType == ProductType.Cabinet).ToList();
 
             view.PageSize = CabinetDisplayLimit;
+            view.ModelPageSize = ModelPageSize;
 
-            // CÁNH: danh sách từng cánh (cũ nhất trước) + phân trang + tổng hợp theo model
+            // CÁNH: danh sách từng cánh (cũ nhất trước) + phân trang + tổng hợp theo model (có phân trang)
             view.AllDoorUnits = wings
                 .OrderBy(s => s.DateTimeInsert)
-                .Select(s => new UnitItem { Serial = s.Serial, TimeDisplay = s.DateTimeInsertDisplay })
+                .Select((s, i) => new UnitItem { Stt = i + 1, Serial = s.Serial, TimeDisplay = s.DateTimeInsertDisplay })
                 .ToList();
             view.BuildDoorPage();
-            foreach (var g in wings.GroupBy(s => s.Model).OrderBy(g => g.Key))
-                view.DoorItems.Add(new ModelStockItem { Model = g.Key, Quantity = g.Count() });
+            view.AllDoorItems = wings.GroupBy(s => s.Model).OrderBy(g => g.Key)
+                .Select(g => new ModelStockItem { Model = g.Key, Quantity = g.Count() })
+                .ToList();
+            view.BuildDoorModelPage();
 
-            // CABINET: danh sách từng tủ (cũ nhất trước) + phân trang + tổng hợp theo model
+            // CABINET: danh sách từng tủ (cũ nhất trước) + phân trang + tổng hợp theo model (có phân trang)
             view.AllCabinetUnits = cabinets
                 .OrderBy(s => s.DateTimeInsert)
-                .Select(s => new UnitItem { Serial = s.Serial, TimeDisplay = s.DateTimeInsertDisplay })
+                .Select((s, i) => new UnitItem { Stt = i + 1, Serial = s.Serial, TimeDisplay = s.DateTimeInsertDisplay })
                 .ToList();
             view.BuildCabinetPage();
-            foreach (var g in cabinets.GroupBy(s => s.Model).OrderBy(g => g.Key))
-                view.CabinetItems.Add(new ModelStockItem { Model = g.Key, Quantity = g.Count() });
+            view.AllCabinetItems = cabinets.GroupBy(s => s.Model).OrderBy(g => g.Key)
+                .Select(g => new ModelStockItem { Model = g.Key, Quantity = g.Count() })
+                .ToList();
+            view.BuildCabinetModelPage();
 
             view.DoorTotal = wings.Count;
             view.CabinetTotal = cabinets.Count;

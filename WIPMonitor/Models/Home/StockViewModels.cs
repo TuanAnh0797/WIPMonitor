@@ -24,6 +24,8 @@ public partial class ModelStockItem : ObservableObject
 /// </summary>
 public class UnitItem
 {
+    /// <summary>Số thứ tự hiển thị (1-based), gán khi build danh sách.</summary>
+    public int Stt { get; set; }
     public string Serial { get; set; } = string.Empty;
     public string TimeDisplay { get; set; } = string.Empty;
 }
@@ -43,10 +45,42 @@ public partial class LineStockView : ObservableObject
 
     public int PageSize { get; set; } = 20;
 
+    /// <summary>Số model hiển thị mỗi trang ở phần "Tổng theo Model".</summary>
+    public int ModelPageSize { get; set; } = 5;
+
     // ===== CÁNH =====
     public List<UnitItem> AllDoorUnits { get; set; } = new();
     public ObservableCollection<UnitItem> DoorUnits { get; } = new();
+
+    /// <summary>Toàn bộ model cánh (nguồn để phân trang).</summary>
+    public List<ModelStockItem> AllDoorItems { get; set; } = new();
+    /// <summary>Model cánh của trang hiện tại (binding ra UI).</summary>
     public ObservableCollection<ModelStockItem> DoorItems { get; } = new();
+
+    [ObservableProperty] private int doorModelPage = 1;
+    [ObservableProperty] private int doorModelTotalPages = 1;
+    [ObservableProperty] private string doorModelPageInfo = "1/1";
+
+    public void BuildDoorModelPage()
+    {
+        DoorModelTotalPages = Math.Max(1, (int)Math.Ceiling(AllDoorItems.Count / (double)ModelPageSize));
+        if (DoorModelPage > DoorModelTotalPages) DoorModelPage = DoorModelTotalPages;
+        if (DoorModelPage < 1) DoorModelPage = 1;
+        DoorItems.Clear();
+        foreach (var m in AllDoorItems.Skip((DoorModelPage - 1) * ModelPageSize).Take(ModelPageSize)) DoorItems.Add(m);
+        DoorModelPageInfo = $"{DoorModelPage}/{DoorModelTotalPages}";
+        NextDoorModelPageCommand.NotifyCanExecuteChanged();
+        PrevDoorModelPageCommand.NotifyCanExecuteChanged();
+    }
+
+    private bool CanDoorModelPrev() => DoorModelPage > 1;
+    private bool CanDoorModelNext() => DoorModelPage < DoorModelTotalPages;
+
+    [RelayCommand(CanExecute = nameof(CanDoorModelPrev))]
+    private void PrevDoorModelPage() { DoorModelPage--; BuildDoorModelPage(); }
+
+    [RelayCommand(CanExecute = nameof(CanDoorModelNext))]
+    private void NextDoorModelPage() { DoorModelPage++; BuildDoorModelPage(); }
 
     [ObservableProperty] private int doorPage = 1;
     [ObservableProperty] private int doorTotalPages = 1;
@@ -76,7 +110,36 @@ public partial class LineStockView : ObservableObject
     // ===== CABINET =====
     public List<UnitItem> AllCabinetUnits { get; set; } = new();
     public ObservableCollection<UnitItem> CabinetUnits { get; } = new();
+
+    /// <summary>Toàn bộ model cabinet (nguồn để phân trang).</summary>
+    public List<ModelStockItem> AllCabinetItems { get; set; } = new();
+    /// <summary>Model cabinet của trang hiện tại (binding ra UI).</summary>
     public ObservableCollection<ModelStockItem> CabinetItems { get; } = new();
+
+    [ObservableProperty] private int cabinetModelPage = 1;
+    [ObservableProperty] private int cabinetModelTotalPages = 1;
+    [ObservableProperty] private string cabinetModelPageInfo = "1/1";
+
+    public void BuildCabinetModelPage()
+    {
+        CabinetModelTotalPages = Math.Max(1, (int)Math.Ceiling(AllCabinetItems.Count / (double)ModelPageSize));
+        if (CabinetModelPage > CabinetModelTotalPages) CabinetModelPage = CabinetModelTotalPages;
+        if (CabinetModelPage < 1) CabinetModelPage = 1;
+        CabinetItems.Clear();
+        foreach (var m in AllCabinetItems.Skip((CabinetModelPage - 1) * ModelPageSize).Take(ModelPageSize)) CabinetItems.Add(m);
+        CabinetModelPageInfo = $"{CabinetModelPage}/{CabinetModelTotalPages}";
+        NextCabinetModelPageCommand.NotifyCanExecuteChanged();
+        PrevCabinetModelPageCommand.NotifyCanExecuteChanged();
+    }
+
+    private bool CanCabinetModelPrev() => CabinetModelPage > 1;
+    private bool CanCabinetModelNext() => CabinetModelPage < CabinetModelTotalPages;
+
+    [RelayCommand(CanExecute = nameof(CanCabinetModelPrev))]
+    private void PrevCabinetModelPage() { CabinetModelPage--; BuildCabinetModelPage(); }
+
+    [RelayCommand(CanExecute = nameof(CanCabinetModelNext))]
+    private void NextCabinetModelPage() { CabinetModelPage++; BuildCabinetModelPage(); }
 
     [ObservableProperty] private int cabinetPage = 1;
     [ObservableProperty] private int cabinetTotalPages = 1;

@@ -70,7 +70,10 @@
     <sys:String x:Key="Total">Tổng</sys:String>
     <sys:String x:Key="ByModel">Tổng theo model:</sys:String>
     <sys:String x:Key="CabinetShow">Tủ/trang:</sys:String>
-    <sys:String x:Key="MaxFontSize">Cỡ chữ tối đa</sys:String>
+    <sys:String x:Key="MaxFontSize">Cỡ chữ Cánh/Cabinet</sys:String>
+    <sys:String x:Key="SerialRatio">Tỉ lệ Serial</sys:String>
+    <sys:String x:Key="ModelRatio">Tỉ lệ Model</sys:String>
+    <sys:String x:Key="ModelPageSize">Số model/trang</sys:String>
     <sys:String x:Key="Action">Thao tác</sys:String>
     <sys:String x:Key="TabDoorMap">Master cánh-cabi</sys:String>
     <sys:String x:Key="CabinetModel">Model cabinet</sys:String>
